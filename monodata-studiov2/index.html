@@ -1,0 +1,2040 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MonoData Studio — Análise Estatística &amp; Discussão de Monografia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #f4f6fa;
+      color: #0f172a;
+    }
+    .academic-title {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .ts-frame {
+      background: #ffffff;
+      border: 2.5px solid #000000;
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.08);
+    }
+    .ts-title-box {
+      display: inline-block;
+      border: 1.5px solid #000000;
+      background: #ffffff;
+      padding: 6px 18px;
+      font-family: 'Times New Roman', Georgia, serif;
+      font-weight: 700;
+      color: #000000;
+      line-height: 1.25;
+    }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Ecrã de Login / Bloqueio de Acesso -->
+  <div id="authGate" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/90 backdrop-blur-sm p-4">
+    <div class="w-full max-w-md rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-6 py-5 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="academic-title text-xl font-semibold leading-tight">MonoData Studio</h2>
+          <p class="text-xs text-slate-300">Acesso protegido por credencial ou código</p>
+        </div>
+      </div>
+
+      <div class="p-6 space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
+          <button type="button" id="authTabUser" class="py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
+            Código de Acesso
+          </button>
+          <button type="button" id="authTabAdmin" class="py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition">
+            Administrador
+          </button>
+        </div>
+
+        <div id="authError" class="hidden rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"></div>
+
+        <!-- Formulário Utilizador -->
+        <form id="authUserForm" class="space-y-3">
+          <div>
+            <label for="authCodeInput" class="block text-xs font-medium text-slate-700 mb-1">Insere o teu código de acesso</label>
+            <input id="authCodeInput" type="text" placeholder="Ex.: MDS-2HR-XXXX" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white text-sm font-semibold transition shadow-sm">
+            Entrar na Plataforma
+          </button>
+          <p class="text-[11px] text-slate-500 text-center">O acesso expira automaticamente no fim do tempo atribuído ao código.</p>
+        </form>
+
+        <!-- Formulário Admin -->
+        <form id="authAdminForm" class="hidden space-y-3">
+          <div>
+            <label for="authAdminUser" class="block text-xs font-medium text-slate-700 mb-1">Email Admin</label>
+            <input id="authAdminUser" type="email" placeholder="seu@email.com" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="authAdminPass" class="block text-xs font-medium text-slate-700 mb-1">Palavra-passe</label>
+            <input id="authAdminPass" type="password" placeholder="••••••••" autocomplete="current-password" class="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-indigo-950 text-white text-sm font-semibold transition shadow-sm">
+            Entrar como Administrador
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Painel de Administração -->
+  <div id="adminModal" class="fixed inset-0 z-40 hidden items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
+    <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3">
+        <div>
+          <h2 class="academic-title text-lg font-semibold">Painel de Administração — Códigos de Acesso</h2>
+          <p class="text-xs text-slate-300">Gera códigos temporários e controla a validade dos utilizadores</p>
+        </div>
+        <button id="btnCloseAdmin" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
+          Fechar
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-5">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3">
+          <h3 class="text-xs font-semibold text-slate-900 uppercase tracking-wider">Gerar Novo Código</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-5">
+              <label for="adminDuration" class="block text-xs font-medium text-slate-600 mb-1">Tempo de Acesso</label>
+              <select id="adminDuration" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm">
+                <option value="2h">2 horas</option>
+                <option value="5h">5 horas</option>
+                <option value="1d">1 dia</option>
+                <option value="3d">3 dias</option>
+                <option value="1w">1 semana</option>
+                <option value="2w">2 semanas</option>
+                <option value="1m">1 mês (30 dias)</option>
+                <option value="3m">3 meses (90 dias)</option>
+                <option value="1y">1 ano (365 dias)</option>
+                <option value="3y">3 anos (1095 dias)</option>
+              </select>
+            </div>
+            <div class="sm:col-span-4">
+              <label for="adminNote" class="block text-xs font-medium text-slate-600 mb-1">Identificação / Cliente (opcional)</label>
+              <input id="adminNote" type="text" placeholder="Ex.: Turma A / João" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
+            </div>
+            <div class="sm:col-span-3">
+              <button id="btnGenerateCode" type="button" class="w-full py-2 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-sm font-semibold transition">
+                + Gerar Código
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs font-semibold text-slate-900 uppercase tracking-wider">Códigos Gerados</h3>
+            <span id="adminCodeCount" class="text-xs text-slate-500 tabular-nums">0 códigos</span>
+          </div>
+          <div class="overflow-x-auto border border-slate-200 rounded-xl">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase">
+                <tr>
+                  <th class="py-2.5 px-3">Código</th>
+                  <th class="py-2.5 px-3">Duração</th>
+                  <th class="py-2.5 px-3">Nota</th>
+                  <th class="py-2.5 px-3">Estado / Expira em</th>
+                  <th class="py-2.5 px-3 text-right">Ações</th>
+                </tr>
+              </thead>
+              <tbody id="adminCodesTable" class="divide-y divide-slate-100 text-slate-800"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cabeçalho -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 3v18h18" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M6 15l4-5 3 3 5-7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h1 class="academic-title text-lg sm:text-xl font-semibold text-slate-900 truncate">MonoData Studio</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-50 text-indigo-800 border border-indigo-200">
+              Edição Académica
+            </span>
+          </div>
+          <p class="text-xs text-slate-500 truncate">Análise Estatística &amp; Discussão de Monografia</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="sessionBadge" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-800 border border-emerald-200 tabular-nums"></span>
+        <button id="btnOpenAdmin" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 transition">
+          Painel Admin
+        </button>
+        <button id="btnLogout" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+          Sair
+        </button>
+        <select id="presetSelect" aria-label="Perfis rápidos" class="rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs font-medium text-slate-800">
+          <option value="generico">Perfil: Variável Genérica</option>
+          <option value="temperatura">Perfil: Temperatura (°C)</option>
+          <option value="precipitacao">Perfil: Precipitação (mm)</option>
+        </select>
+        <button id="btnGlobalRun" type="button" class="px-3.5 py-2 rounded-lg text-xs sm:text-sm font-medium bg-slate-900 hover:bg-indigo-950 text-white transition shadow-sm">
+          Atualizar Análises
+        </button>
+      </div>
+    </div>
+
+    <!-- Navegação Principal -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 border-t border-slate-100 bg-slate-50/70">
+      <nav class="flex flex-wrap gap-1 py-2" aria-label="Navegação principal">
+        <button type="button" data-app-view="ts" class="app-nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-900 text-white shadow-sm transition">
+          Série Temporal Interrompida
+        </button>
+        <button type="button" data-app-view="cat" class="app-nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 hover:bg-white transition">
+          Barras Categóricas
+        </button>
+        <button type="button" data-app-view="stats" class="app-nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 hover:bg-white transition">
+          Análises Estatísticas Completas
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Notificação Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-sm shadow-xl border border-slate-700"></div>
+
+  <!-- ===================================================================== -->
+  <!-- VISTA 1: SÉRIE TEMPORAL INTERROMPIDA (GENÉRICA)                       -->
+  <!-- ===================================================================== -->
+  <main id="view-ts" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <!-- Painel Lateral de Controlos -->
+    <aside class="lg:col-span-4 space-y-5">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900 uppercase tracking-wider">1. Dados da Série</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Ano, Valor (vírgula ou ponto-e-vírgula)</p>
+          </div>
+          <label class="cursor-pointer px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            Importar CSV/TXT
+            <input id="tsFileInput" type="file" accept=".csv,.txt,.tsv" class="hidden" />
+          </label>
+        </div>
+
+        <textarea id="tsDataInput" rows="8" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="Ano,Valor&#10;1981,12.40&#10;1982,11.85"></textarea>
+
+        <div class="flex flex-wrap gap-2">
+          <button id="tsBtnApply" type="button" class="flex-1 py-2 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-semibold transition">
+            Gerar Gráfico
+          </button>
+          <button id="tsBtnInvertColors" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition">
+            Inverter Cores
+          </button>
+        </div>
+
+        <hr class="border-slate-200" />
+
+        <div class="space-y-3">
+          <h3 class="text-xs font-semibold text-slate-900 uppercase tracking-wider">2. Variável, Fases &amp; Eixos</h3>
+
+          <div>
+            <label for="tsTitle" class="block text-xs font-medium text-slate-600 mb-1">Título do Gráfico</label>
+            <input id="tsTitle" type="text" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="tsVarName" class="block text-xs font-medium text-slate-600 mb-1">Nome da Variável (Y)</label>
+              <input id="tsVarName" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="tsUnit" class="block text-xs font-medium text-slate-600 mb-1">Unidade</label>
+              <input id="tsUnit" type="text" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2">
+            <div>
+              <label for="tsLabelBefore" class="block text-xs font-medium text-slate-600 mb-1">Rótulo Fase 1</label>
+              <input id="tsLabelBefore" type="text" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="tsLabelAfter" class="block text-xs font-medium text-slate-600 mb-1">Rótulo Fase 2</label>
+              <input id="tsLabelAfter" type="text" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="tsCutoff" class="block text-xs font-medium text-slate-600 mb-1">Ano de Corte</label>
+              <input id="tsCutoff" type="number" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 text-xs tabular-nums" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="tsXMin" class="block text-xs font-medium text-slate-600 mb-1">X Mín.</label>
+              <input id="tsXMin" type="number" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums" />
+            </div>
+            <div>
+              <label for="tsXMax" class="block text-xs font-medium text-slate-600 mb-1">X Máx.</label>
+              <input id="tsXMax" type="number" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="tsYMin" class="block text-xs font-medium text-slate-600 mb-1">Y Mín. (vazio = auto)</label>
+              <input id="tsYMin" type="number" step="any" placeholder="Auto" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums" />
+            </div>
+            <div>
+              <label for="tsYMax" class="block text-xs font-medium text-slate-600 mb-1">Y Máx. (vazio = auto)</label>
+              <input id="tsYMax" type="number" step="any" placeholder="Auto" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs tabular-nums" />
+            </div>
+          </div>
+
+          <div class="pt-1 space-y-2 text-xs text-slate-700">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="tsTrends" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+              Linhas de tendência pontilhadas por fase
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="tsComma" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+              Formatação com vírgula decimal
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="tsFrameStyle" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+              Moldura preta e caixa de título no topo
+            </label>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Área de Gráfico e Resultados -->
+    <section class="lg:col-span-8 space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div class="text-xs text-slate-600">
+          Visualização genérica em estilo de publicação científica (compatível com qualquer variável).
+        </div>
+        <button id="tsBtnExportPng" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar PNG (Alta Resolução)
+        </button>
+      </div>
+
+      <div id="tsFrameWrap" class="ts-frame p-4 sm:p-6">
+        <div id="tsTitleWrap" class="text-center mb-4">
+          <div id="tsTitlePreview" class="ts-title-box text-base sm:text-xl"></div>
+        </div>
+        <div id="tsCdnFallback" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 mb-3">
+          Não foi possível carregar o Chart.js a partir do CDN. Os cálculos estatísticos e o rascunho APA continuam disponíveis abaixo.
+        </div>
+        <div class="relative w-full h-[360px] sm:h-[430px]">
+          <canvas id="tsChartCanvas"></canvas>
+        </div>
+      </div>
+
+      <div id="tsSummaryCards" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="academic-title text-lg font-semibold text-slate-900">Discussão Académica Automática (Formato APA)</h3>
+            <p class="text-xs text-slate-500">Adaptada automaticamente à variável e unidade configuradas</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="tsBtnCopyApa" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-medium transition">Copiar texto</button>
+            <button id="tsBtnExportTxt" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition">.TXT</button>
+            <button id="tsBtnExportMd" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition">.MD</button>
+          </div>
+        </div>
+        <textarea id="tsApaBox" rows="5" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-sm font-serif leading-relaxed text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VISTA 1B: BARRAS CATEGÓRICAS (ESTILO SITUAÇÃO PROFISSIONAL)          -->
+  <!-- ===================================================================== -->
+  <main id="view-cat" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <aside class="lg:col-span-4 space-y-5">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900 uppercase tracking-wider">1. Categorias &amp; Valores</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Tabela editável ou CSV/TXT (Categoria;Valor)</p>
+          </div>
+          <label class="cursor-pointer px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            Importar
+            <input id="catFileInput" type="file" accept=".csv,.txt,.tsv" class="hidden" />
+          </label>
+        </div>
+
+        <div class="space-y-2">
+          <div id="catRowsContainer" class="space-y-2"></div>
+          <button id="catBtnAddRow" type="button" class="w-full py-1.5 rounded-xl border border-dashed border-slate-300 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+            + Adicionar categoria
+          </button>
+        </div>
+
+        <textarea id="catRawInput" rows="4" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-2.5 text-xs font-mono text-slate-800" placeholder="Funcionários públicos;8.75&#10;Sector privado;16.25"></textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="catBtnPresetPct" type="button" class="py-1.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 text-xs font-semibold transition">
+            Exemplo (%)
+          </button>
+          <button id="catBtnPresetCounts" type="button" class="py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 text-xs font-semibold transition">
+            Exemplo Contagens (n=80)
+          </button>
+        </div>
+        <button id="catBtnApplyRaw" type="button" class="w-full py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+          Carregar texto na tabela
+        </button>
+
+        <hr class="border-slate-200" />
+
+        <div class="space-y-3">
+          <h3 class="text-xs font-semibold text-slate-900 uppercase tracking-wider">2. Aparência &amp; Escala</h3>
+
+          <div>
+            <label for="catTitle" class="block text-xs font-medium text-slate-600 mb-1">Título do Gráfico</label>
+            <input id="catTitle" type="text" value="Situação Profissional" class="w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="catYLabel" class="block text-xs font-medium text-slate-600 mb-1">Rótulo Eixo Y</label>
+              <input id="catYLabel" type="text" value="%" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="catDecimals" class="block text-xs font-medium text-slate-600 mb-1">Casas Decimais</label>
+              <select id="catDecimals" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2" selected>2</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-1 space-y-2 text-xs text-slate-700">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="catAsPercent" type="checkbox" class="rounded border-slate-300 text-indigo-600" />
+              Converter contagens brutas em % (total = n)
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="catTopLabels" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+              Rótulos de valor no topo das barras
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="catSideLegend" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+              Caixa de legenda lateral com quadrados
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="catComma" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+              Formatação com vírgula decimal
+            </label>
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input id="catFrameStyle" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+              Moldura preta e caixa de título no topo
+            </label>
+          </div>
+
+          <button id="catBtnRender" type="button" class="w-full py-2 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-semibold transition">
+            Atualizar Gráfico de Barras
+          </button>
+        </div>
+      </section>
+    </aside>
+
+    <section class="lg:col-span-8 space-y-5">
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+        <div id="catMetaSummary" class="text-xs text-slate-600 tabular-nums">Total: 100,00%</div>
+        <button id="catBtnExportPng" type="button" class="px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" stroke-linecap="round"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Exportar PNG (Alta Resolução)
+        </button>
+      </div>
+
+      <div id="catFrameWrap" class="ts-frame p-4 sm:p-6">
+        <div id="catTitleWrap" class="text-center mb-4">
+          <div id="catTitlePreview" class="ts-title-box text-base sm:text-xl">Situação Profissional</div>
+        </div>
+        <div id="catCdnFallback" class="hidden rounded-xl border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 mb-3">
+          Não foi possível carregar o Chart.js a partir do CDN. O texto APA continua disponível abaixo.
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+          <div id="catChartCol" class="md:col-span-8 relative w-full h-[360px] sm:h-[420px]">
+            <canvas id="catChartCanvas"></canvas>
+          </div>
+          <aside id="catLegendBox" class="md:col-span-4 border-2 border-black bg-white p-3.5 space-y-3 text-sm" style="font-family: 'Times New Roman', Georgia, serif;"></aside>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="academic-title text-lg font-semibold text-slate-900">Discussão Académica Automática (Formato APA)</h3>
+            <p class="text-xs text-slate-500">Resumo da distribuição categórica pronto para monografia</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="catBtnCopyApa" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-xs font-medium transition">Copiar texto</button>
+            <button id="catBtnExportTxt" type="button" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-medium transition">.TXT</button>
+          </div>
+        </div>
+        <textarea id="catApaBox" rows="4" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3.5 text-sm font-serif leading-relaxed text-slate-800"></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- VISTA 2: ANÁLISES ESTATÍSTICAS COMPLETAS                              -->
+  <!-- ===================================================================== -->
+  <div id="view-stats" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    <aside class="lg:col-span-5 xl:col-span-4 space-y-5">
+      <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900 uppercase tracking-wider">1. Fonte de Dados</h2>
+            <p class="text-xs text-slate-500 mt-0.5">CSV, TSV ou exemplos prontos</p>
+          </div>
+          <label class="cursor-pointer px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 text-slate-700 transition">
+            Carregar CSV
+            <input id="fileInput" type="file" accept=".csv,.txt,.tsv" class="hidden" />
+          </label>
+        </div>
+
+        <div>
+          <label for="sampleSelect" class="block text-xs font-medium text-slate-600 mb-1.5">Exemplos prontos</label>
+          <select id="sampleSelect" class="w-full rounded-xl border-slate-300 bg-slate-50 text-sm text-slate-800 px-3 py-2 border">
+            <option value="independent">Grupos Independentes (t / Welch)</option>
+            <option value="paired">Emparelhado Antes/Depois (t Emparelhado)</option>
+            <option value="anova">3+ Grupos — ANOVA + Bonferroni</option>
+            <option value="likert">Questionário Likert — Alfa de Cronbach</option>
+            <option value="regression">Correlação &amp; Regressão Múltipla</option>
+          </select>
+        </div>
+
+        <textarea id="csvInput" rows="7" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-xs font-mono text-slate-800"></textarea>
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span id="datasetStats">0 linhas · 0 colunas</span>
+          <button id="btnParseCsv" type="button" class="text-indigo-700 hover:underline font-medium">Atualizar variáveis</button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-200 space-y-3">
+          <h3 class="text-xs font-semibold text-slate-900 uppercase tracking-wider">2. Mapeamento</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label for="varNum" class="block text-xs font-medium text-slate-600 mb-1">Variável Dependente (Y)</label>
+              <select id="varNum" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"></select>
+            </div>
+            <div>
+              <label for="varGroup" class="block text-xs font-medium text-slate-600 mb-1">Grupo / Categoria</label>
+              <select id="varGroup" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"></select>
+            </div>
+            <div>
+              <label for="varPaired" class="block text-xs font-medium text-slate-600 mb-1">Variável 2 (X₁ / Pós-teste)</label>
+              <select id="varPaired" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"></select>
+            </div>
+            <div>
+              <label for="varPred2" class="block text-xs font-medium text-slate-600 mb-1">Preditor 2 (X₂ Regressão)</label>
+              <select id="varPred2" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs"></select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">Itens Likert (Alfa de Cronbach)</label>
+            <div id="cronbachCheckboxes" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <label class="inline-flex items-center gap-2 text-xs text-slate-700 cursor-pointer">
+              <input id="welchToggle" type="checkbox" checked class="rounded border-slate-300 text-indigo-600" />
+              Preferir Welch
+            </label>
+            <div class="flex items-center gap-1.5 text-xs text-slate-600">
+              <span>α =</span>
+              <select id="alphaLevel" class="rounded border border-slate-300 px-1.5 py-0.5 text-xs bg-white">
+                <option value="0.05" selected>0,05</option>
+                <option value="0.01">0,01</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <main class="lg:col-span-7 xl:col-span-8 space-y-5">
+      <div class="flex flex-wrap gap-1.5 bg-white p-1.5 rounded-2xl border border-slate-200 shadow-sm">
+        <button type="button" data-main-tab="tests" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-900 text-white transition">Testes Estatísticos</button>
+        <button type="button" data-main-tab="descriptives" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Descritiva &amp; Normalidade</button>
+        <button type="button" data-main-tab="charts" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Gráficos</button>
+        <button type="button" data-main-tab="report" class="main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition">Discussão APA</button>
+      </div>
+
+      <section id="tab-tests" class="space-y-4">
+        <div id="testsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        <div id="bonferroniBox" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hidden">
+          <h4 class="text-sm font-semibold text-slate-900 mb-2">Comparações Múltiplas (Bonferroni)</h4>
+          <div id="bonferroniList" class="text-xs tabular-nums space-y-1 text-slate-700"></div>
+        </div>
+      </section>
+
+      <section id="tab-descriptives" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm overflow-x-auto">
+          <h3 class="academic-title text-lg font-semibold text-slate-900 mb-3">Estatística Descritiva &amp; Jarque-Bera (Aprox.)</h3>
+          <table class="w-full text-xs text-left border-collapse tabular-nums">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500 uppercase">
+                <th class="py-2 pr-3">Variável</th>
+                <th class="py-2 px-2">n</th>
+                <th class="py-2 px-2">Média</th>
+                <th class="py-2 px-2">Mediana</th>
+                <th class="py-2 px-2">DP</th>
+                <th class="py-2 px-2">IIQ</th>
+                <th class="py-2 px-2">Assimetria</th>
+                <th class="py-2 pl-2">JB (p aprox.)</th>
+              </tr>
+            </thead>
+            <tbody id="descTableBody" class="divide-y divide-slate-100 text-slate-800"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="tab-charts" class="hidden space-y-4">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold text-slate-800 mb-2">Média por Grupo</h3>
+            <div class="h-64"><canvas id="chartGroups"></canvas></div>
+          </div>
+          <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm">
+            <h3 class="text-sm font-semibold text-slate-800 mb-2">Dispersão &amp; Regressão Linear</h3>
+            <div class="h-64"><canvas id="chartScatter"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-report" class="hidden space-y-4">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="academic-title text-xl font-semibold text-slate-900">Discussão Académica (APA)</h3>
+            <div class="flex flex-wrap gap-2">
+              <button id="btnCopyApaTab" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-900 text-white hover:bg-indigo-800 transition">Copiar Texto</button>
+              <button id="btnExportTxt" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-800 hover:bg-slate-200 transition">Exportar .TXT</button>
+              <button id="btnExportMd" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-100 text-slate-800 hover:bg-slate-200 transition">Exportar .MD</button>
+            </div>
+          </div>
+          <textarea id="apaReportBox" rows="12" class="w-full rounded-xl border border-slate-300 bg-slate-50 p-4 text-sm font-serif leading-relaxed text-slate-800"></textarea>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. PERFIS RÁPIDOS (GENÉRICO COMO PADRÃO DE ARRANQUE)
+    // =========================================================================
+    const PRESETS = {
+      generico: {
+        titulo: "Variável antes e depois da intervenção",
+        variavel: "Concentração",
+        unidade: "mg/L",
+        labelAntes: "Antes",
+        labelDepois: "Depois",
+        anoCorte: 2003,
+        xMin: 1970,
+        xMax: 2030,
+        yMin: "",
+        yMax: "",
+        trends: true,
+        invertColors: false,
+        comma: true,
+        frameStyle: true,
+        dados: Array.from({ length: 44 }, (_, i) => {
+          const ano = 1981 + i;
+          const val = ano < 2003
+            ? 12.2 + Math.sin(i * 0.9) * 2.1 + Math.cos(i * 0.4) * 0.7
+            : 15.6 + (ano - 2003) * 0.14 + Math.cos(i * 1.1) * 2.4;
+          return `${ano}, ${val.toFixed(2)}`;
+        }).join("\n")
+      },
+      temperatura: {
+        titulo: "Antes e depois da exploração do gás natural",
+        variavel: "Temperatura",
+        unidade: "°C",
+        labelAntes: "Antes",
+        labelDepois: "Depois",
+        anoCorte: 2003,
+        xMin: 1970,
+        xMax: 2030,
+        yMin: 34,
+        yMax: 39,
+        trends: true,
+        invertColors: false,
+        comma: true,
+        frameStyle: true,
+        dados: Array.from({ length: 44 }, (_, i) => {
+          const ano = 1981 + i;
+          const val = ano < 2003
+            ? 36.0 + Math.sin(i * 1.7) * 0.8 + Math.cos(i * 0.8) * 0.4
+            : 36.6 + (ano - 2003) * 0.05 + Math.sin(i * 1.9) * 1.0;
+          return `${ano}, ${val.toFixed(2)}`;
+        }).join("\n")
+      },
+      precipitacao: {
+        titulo: "Precipitação para antes e após a exploração do gás natural",
+        variavel: "Precipitação",
+        unidade: "mm",
+        labelAntes: "Antes",
+        labelDepois: "Após",
+        anoCorte: 2003,
+        xMin: 1970,
+        xMax: 2030,
+        yMin: 0,
+        yMax: 1800,
+        trends: false,
+        invertColors: true,
+        comma: true,
+        frameStyle: true,
+        dados: Array.from({ length: 44 }, (_, i) => {
+          const ano = 1981 + i;
+          const val = ano < 2003
+            ? 990 + Math.sin(i * 1.6) * 260 + Math.cos(i * 0.7) * 140
+            : 690 + Math.cos(i * 1.8) * 220 + (ano > 2019 ? 210 : 0);
+          return `${ano}, ${Math.max(150, val).toFixed(1)}`;
+        }).join("\n")
+      }
+    };
+
+    const SAMPLES = {
+      independent: `participante,grupo,desempenho,horas,indice,item1,item2,item3,item4
+P01,Controlo,68,4,3,3,3,4,3
+P02,Controlo,71,5,4,4,3,3,4
+P03,Controlo,65,3,3,3,2,3,3
+P04,Controlo,74,6,4,4,4,4,3
+P05,Controlo,69,4,3,3,3,3,2
+P06,Controlo,72,5,4,4,3,4,4
+P07,Experimental,79,7,5,5,4,5,4
+P08,Experimental,82,8,5,5,5,4,5
+P09,Experimental,77,6,4,4,4,4,4
+P10,Experimental,85,9,5,5,5,5,5
+P11,Experimental,80,7,4,4,5,4,4
+P12,Experimental,84,8,5,5,4,5,5`,
+      paired: `estudante,grupo,pre_teste,pos_teste,horas,item1,item2,item3,item4
+E01,TurmaA,54,66,4,3,3,4,3
+E02,TurmaA,58,70,5,4,3,4,4
+E03,TurmaA,51,62,3,3,2,3,3
+E04,TurmaA,60,74,6,4,4,5,4
+E05,TurmaA,55,68,4,3,3,3,4
+E06,TurmaB,62,75,7,4,4,4,5
+E07,TurmaB,57,69,5,4,3,4,3
+E08,TurmaB,53,64,4,3,3,2,3`,
+      anova: `sujeito,metodo,pontuacao,horas,indice,item1,item2,item3,item4
+S01,Tradicional,64,3,2,3,3,3,3
+S02,Tradicional,67,4,3,3,3,4,3
+S03,Tradicional,62,3,2,2,3,3,3
+S04,Hibrido,74,5,4,4,4,3,4
+S05,Hibrido,77,6,4,4,4,4,4
+S06,Hibrido,72,5,3,3,4,4,3
+S07,Ativo,83,7,5,5,4,5,4
+S08,Ativo,86,8,5,5,5,5,5
+S09,Ativo,81,7,4,4,5,4,4`,
+      likert: `respondente,perfil,total,horas,indice,item1,item2,item3,item4,item5
+R01,Graduacao,21,4,3,4,4,5,4,4
+R02,Graduacao,17,3,2,3,4,3,3,4
+R03,PosGrad,24,7,5,5,5,5,4,5
+R04,PosGrad,19,5,4,4,4,4,4,3
+R05,Graduacao,13,2,2,2,3,3,2,3
+R06,PosGrad,23,6,5,5,4,5,5,4
+R07,Graduacao,16,3,3,3,3,4,3,3
+R08,PosGrad,21,5,4,4,5,4,4,4`,
+      regression: `caso,regime,y_rendimento,x_horas,x_indice,item1,item2,item3
+C01,Presencial,72,4,2,3,3,4
+C02,Presencial,78,6,3,4,4,4
+C03,Presencial,85,8,4,4,5,4
+C04,Presencial,68,3,2,3,2,3
+C05,Hibrido,82,7,4,4,4,5
+C06,Hibrido,90,9,5,5,5,5
+C07,Hibrido,75,5,3,4,3,4
+C08,Hibrido,88,8,4,5,4,5`
+    };
+
+    // =========================================================================
+    // 2. ESTADO & UTILITÁRIOS
+    // =========================================================================
+    let invertColors = false;
+    let tsChart = null;
+    let catChart = null;
+    let charts = { groups: null, scatter: null };
+    let state = { headers: [], rows: [], numericCols: [] };
+
+    const CAT_PALETTE = ['#4472c4', '#ed7d31', '#222b35', '#548235', '#7030a0', '#bf9000'];
+    let catItems = [
+      { categoria: 'Funcionários públicos (professores da EPC)', valor: 8.75, cor: CAT_PALETTE[0] },
+      { categoria: 'Sector privado (SASOL, WK, etc.)', valor: 16.25, cor: CAT_PALETTE[1] },
+      { categoria: 'Conta própria (comércio e oficinas)', valor: 43.75, cor: CAT_PALETTE[2] },
+      { categoria: 'Outras atividades', valor: 31.25, cor: CAT_PALETTE[3] }
+    ];
+
+    function fmtNum(v, useComma = true, dec = 2) {
+      if (!Number.isFinite(v)) return '—';
+      const s = Number(v).toFixed(dec);
+      return useComma ? s.replace('.', ',') : s;
+    }
+
+    function fmtP(p) {
+      if (!Number.isFinite(p)) return '—';
+      if (p < 0.001) return '< 0,001';
+      return '= ' + p.toFixed(3).replace('.', ',');
+    }
+
+    function slugVar() {
+      return (document.getElementById('tsVarName').value || 'serie').toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function copyText(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Texto copiado para a área de transferência.');
+      } catch (e) {
+        showToast('Não foi possível copiar o texto.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Ficheiro ${filename} exportado.`);
+    }
+
+    // Funções estatísticas auxiliares
+    function erf(x) {
+      const sign = x < 0 ? -1 : 1;
+      x = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * x);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+      return sign * y;
+    }
+
+    function normCdf(z) {
+      return 0.5 * (1 + erf(z / Math.SQRT2));
+    }
+
+    function tPValue(t, df) {
+      if (!Number.isFinite(t) || !Number.isFinite(df) || df <= 0) return NaN;
+      // Aproximação normal com correção simples para gl pequenos
+      const z = Math.abs(t) * Math.sqrt(Math.max(1e-6, df - 0.5) / (df + 0.5));
+      return Math.max(0, Math.min(1, 2 * (1 - normCdf(z))));
+    }
+
+    function fPValue(F, df1, df2) {
+      if (!Number.isFinite(F) || F <= 0 || df1 <= 0 || df2 <= 0) return 1;
+      // Aproximação de Wilson-Hilferty
+      const z = ((1 - 2 / (9 * df2)) * Math.pow(F, 1 / 3) - (1 - 2 / (9 * df1))) /
+        Math.sqrt(2 / (9 * df1) + (2 / (9 * df2)) * Math.pow(F, 2 / 3));
+      return Math.max(0, Math.min(1, 1 - normCdf(z)));
+    }
+
+    function chi2PValue(chi2, df) {
+      if (!Number.isFinite(chi2) || chi2 < 0 || df <= 0) return 1;
+      const z = (Math.pow(chi2 / df, 1 / 3) - (1 - 2 / (9 * df))) / Math.sqrt(2 / (9 * df));
+      return Math.max(0, Math.min(1, 1 - normCdf(z)));
+    }
+
+    function ranks(arr) {
+      const idx = arr.map((v, i) => ({ v, i })).sort((a, b) => a.v - b.v);
+      const r = new Array(arr.length);
+      for (let i = 0; i < idx.length; ) {
+        let j = i;
+        while (j < idx.length && idx[j].v === idx[i].v) j++;
+        const avg = (i + 1 + j) / 2;
+        for (let k = i; k < j; k++) r[idx[k].i] = avg;
+        i = j;
+      }
+      return r;
+    }
+
+    function descriptive(arr) {
+      const a = arr.filter(Number.isFinite).sort((x, y) => x - y);
+      const n = a.length;
+      if (!n) return { n: 0, mean: NaN, median: NaN, variance: NaN, sd: NaN, se: NaN, iqr: NaN, skew: NaN, kurt: NaN, jb: NaN, jbP: NaN };
+      const mean = a.reduce((s, v) => s + v, 0) / n;
+      const median = n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2;
+      const variance = n > 1 ? a.reduce((s, v) => s + (v - mean) ** 2, 0) / (n - 1) : 0;
+      const sd = Math.sqrt(variance);
+      const se = n > 0 ? sd / Math.sqrt(n) : NaN;
+      const q1 = a[Math.floor((n - 1) * 0.25)];
+      const q3 = a[Math.floor((n - 1) * 0.75)];
+      const iqr = q3 - q1;
+      const m2 = a.reduce((s, v) => s + (v - mean) ** 2, 0) / n;
+      const m3 = a.reduce((s, v) => s + (v - mean) ** 3, 0) / n;
+      const m4 = a.reduce((s, v) => s + (v - mean) ** 4, 0) / n;
+      const skew = m2 > 0 ? m3 / Math.pow(m2, 1.5) : 0;
+      const kurt = m2 > 0 ? m4 / (m2 * m2) : 3;
+      const jb = (n / 6) * (skew * skew + ((kurt - 3) ** 2) / 4);
+      const jbP = chi2PValue(jb, 2);
+      return { n, mean, median, variance, sd, se, iqr, skew, kurt, jb, jbP };
+    }
+
+    function regressaoLinear(pts) {
+      const n = pts.length;
+      if (n < 2) return null;
+      const mx = pts.reduce((a, p) => a + p.ano, 0) / n;
+      const my = pts.reduce((a, p) => a + p.valor, 0) / n;
+      let num = 0, den = 0, ssTot = 0, ssRes = 0;
+      for (const p of pts) {
+        num += (p.ano - mx) * (p.valor - my);
+        den += (p.ano - mx) ** 2;
+      }
+      const slope = den ? num / den : 0;
+      const intercept = my - slope * mx;
+      for (const p of pts) {
+        ssTot += (p.valor - my) ** 2;
+        ssRes += (p.valor - (intercept + slope * p.ano)) ** 2;
+      }
+      return { slope, intercept, r2: ssTot ? 1 - ssRes / ssTot : 0 };
+    }
+
+    function welchT(a, b) {
+      const da = descriptive(a), db = descriptive(b);
+      if (da.n < 2 || db.n < 2) return { t: NaN, df: NaN, p: NaN, d: NaN };
+      const se = Math.sqrt(da.variance / da.n + db.variance / db.n);
+      const t = se > 0 ? (da.mean - db.mean) / se : 0;
+      const num = (da.variance / da.n + db.variance / db.n) ** 2;
+      const den = ((da.variance / da.n) ** 2) / (da.n - 1) + ((db.variance / db.n) ** 2) / (db.n - 1);
+      const df = den > 0 ? num / den : da.n + db.n - 2;
+      const sp = Math.sqrt(((da.n - 1) * da.variance + (db.n - 1) * db.variance) / (da.n + db.n - 2));
+      const d = sp > 0 ? (da.mean - db.mean) / sp : 0;
+      return { t, df, p: tPValue(t, df), d };
+    }
+
+    function mannWhitneyU(a, b) {
+      const comb = [
+        ...a.map(v => ({ v, g: 0 })),
+        ...b.map(v => ({ v, g: 1 }))
+      ].sort((x, y) => x.v - y.v);
+      let r1 = 0;
+      for (let i = 0; i < comb.length; ) {
+        let j = i;
+        while (j < comb.length && comb[j].v === comb[i].v) j++;
+        const avg = (i + 1 + j) / 2;
+        for (let k = i; k < j; k++) if (comb[k].g === 0) r1 += avg;
+        i = j;
+      }
+      const n1 = a.length, n2 = b.length;
+      if (!n1 || !n2) return NaN;
+      const u1 = r1 - (n1 * (n1 + 1)) / 2;
+      return Math.min(u1, n1 * n2 - u1);
+    }
+
+    function multipleRegression(y, x1, x2) {
+      const rows = y.map((yv, i) => [1, x1[i], x2[i], yv]).filter(r => r.every(Number.isFinite));
+      const n = rows.length;
+      if (n < 5) return null;
+      const XtX = [[0, 0, 0], [0, 0, 0], [0, 0, 0]];
+      const XtY = [0, 0, 0];
+      rows.forEach(r => {
+        for (let i = 0; i < 3; i++) {
+          XtY[i] += r[i] * r[3];
+          for (let j = 0; j < 3; j++) XtX[i][j] += r[i] * r[j];
+        }
+      });
+      // Eliminação gaussiana 3x3
+      const M = XtX.map((row, i) => [...row, XtY[i]]);
+      for (let i = 0; i < 3; i++) {
+        let pivot = M[i][i];
+        if (Math.abs(pivot) < 1e-12) return null;
+        for (let j = i; j < 4; j++) M[i][j] /= pivot;
+        for (let k = 0; k < 3; k++) {
+          if (k === i) continue;
+          const factor = M[k][i];
+          for (let j = i; j < 4; j++) M[k][j] -= factor * M[i][j];
+        }
+      }
+      const beta = M.map(r => r[3]);
+      const my = rows.reduce((s, r) => s + r[3], 0) / n;
+      let ssTot = 0, ssRes = 0;
+      rows.forEach(r => {
+        const pred = beta[0] + beta[1] * r[1] + beta[2] * r[2];
+        ssTot += (r[3] - my) ** 2;
+        ssRes += (r[3] - pred) ** 2;
+      });
+      const r2 = ssTot > 0 ? 1 - ssRes / ssTot : 0;
+      const adjR2 = 1 - ((1 - r2) * (n - 1)) / Math.max(1, n - 3);
+      return { beta, r2, adjR2 };
+    }
+
+    function chiSquare2x2(rows, colA, colB) {
+      const aVals = [...new Set(rows.map(r => String(r[colA] ?? '')))].slice(0, 2);
+      const bVals = [...new Set(rows.map(r => String(r[colB] ?? '')))].slice(0, 2);
+      if (aVals.length < 2 || bVals.length < 2) return null;
+      const obs = [[0, 0], [0, 0]];
+      rows.forEach(r => {
+        const i = aVals.indexOf(String(r[colA] ?? ''));
+        const j = bVals.indexOf(String(r[colB] ?? ''));
+        if (i >= 0 && j >= 0) obs[i][j]++;
+      });
+      const rSum = [obs[0][0] + obs[0][1], obs[1][0] + obs[1][1]];
+      const cSum = [obs[0][0] + obs[1][0], obs[0][1] + obs[1][1]];
+      const tot = rSum[0] + rSum[1];
+      if (!tot) return null;
+      let chi2 = 0, minExp = Infinity;
+      for (let i = 0; i < 2; i++) {
+        for (let j = 0; j < 2; j++) {
+          const exp = (rSum[i] * cSum[j]) / tot;
+          if (exp < minExp) minExp = exp;
+          if (exp > 0) chi2 += ((obs[i][j] - exp) ** 2) / exp;
+        }
+      }
+      return { chi2, p: chi2PValue(chi2, 1), minExp };
+    }
+
+    function parseCSV(text) {
+      const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      if (!lines.length) return { headers: [], rows: [], numericCols: [] };
+      const sep = lines[0].includes(';') ? ';' : (lines[0].includes('\t') ? '\t' : ',');
+      const headers = lines[0].split(sep).map(h => h.trim());
+      const rows = lines.slice(1).map(l => {
+        const parts = l.split(sep);
+        const obj = {};
+        headers.forEach((h, i) => obj[h] = (parts[i] ?? '').trim());
+        return obj;
+      });
+      const numericCols = headers.filter(h => {
+        const vals = rows.map(r => Number(String(r[h]).replace(',', '.')));
+        return vals.length > 0 && vals.filter(Number.isFinite).length >= vals.length * 0.7;
+      });
+      return { headers, rows, numericCols };
+    }
+
+    const molduraPlugin = {
+      id: 'molduraPlugin',
+      beforeDraw(chart, _, opts) {
+        if (!opts || !opts.enabled) return;
+        const { ctx, width, height } = chart;
+        ctx.save();
+        ctx.strokeStyle = '#000000';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(1, 1, width - 2, height - 2);
+        ctx.restore();
+      }
+    };
+
+    function parseTsData(raw) {
+      return raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map(l => {
+        const parts = l.includes(';') ? l.split(';') : l.split(',');
+        if (parts.length < 2) return null;
+        const ano = Number(parts[0].trim().replace(',', '.'));
+        const valor = Number(parts[1].trim().replace(',', '.'));
+        return Number.isFinite(ano) && Number.isFinite(valor) ? { ano, valor } : null;
+      }).filter(Boolean).sort((a, b) => a.ano - b.ano);
+    }
+
+    function renderTimeSeries() {
+      const dados = parseTsData(document.getElementById('tsDataInput').value);
+      const cutoff = Number(document.getElementById('tsCutoff').value);
+      const title = document.getElementById('tsTitle').value.trim() || 'Série temporal interrompida';
+      const varName = document.getElementById('tsVarName').value.trim() || 'Variável';
+      const unit = document.getElementById('tsUnit').value.trim();
+      const unitLabel = unit ? ` (${unit})` : '';
+      const labelBefore = document.getElementById('tsLabelBefore').value.trim() || 'Antes';
+      const labelAfter = document.getElementById('tsLabelAfter').value.trim() || 'Depois';
+      const xMin = Number(document.getElementById('tsXMin').value);
+      const xMax = Number(document.getElementById('tsXMax').value);
+      const yMinRaw = document.getElementById('tsYMin').value;
+      const yMaxRaw = document.getElementById('tsYMax').value;
+      const showTrends = document.getElementById('tsTrends').checked;
+      const useComma = document.getElementById('tsComma').checked;
+      const frameStyle = document.getElementById('tsFrameStyle').checked;
+
+      document.getElementById('tsTitlePreview').textContent = title;
+      document.getElementById('tsTitleWrap').classList.toggle('hidden', !frameStyle);
+      document.getElementById('tsFrameWrap').classList.toggle('ts-frame', frameStyle);
+
+      const corBefore = invertColors ? '#3b6ec2' : '#e87722';
+      const corAfter = invertColors ? '#e87722' : '#3b6ec2';
+
+      const ptsBefore = dados.filter(d => d.ano < cutoff);
+      const ptsAfter = dados.filter(d => d.ano >= cutoff);
+      const yBefore = ptsBefore.map(d => d.valor);
+      const yAfter = ptsAfter.map(d => d.valor);
+
+      const dBefore = yBefore.length ? descriptive(yBefore) : null;
+      const dAfter = yAfter.length ? descriptive(yAfter) : null;
+      const rBefore = regressaoLinear(ptsBefore);
+      const rAfter = regressaoLinear(ptsAfter);
+      const tRes = welchT(yBefore, yAfter);
+      const uVal = mannWhitneyU(yBefore, yAfter);
+
+      const datasets = [
+        {
+          label: labelBefore,
+          data: ptsBefore.map(d => ({ x: d.ano, y: d.valor })),
+          borderColor: corBefore,
+          backgroundColor: corBefore,
+          borderWidth: 2.4,
+          pointRadius: 4,
+          tension: 0
+        },
+        {
+          label: labelAfter,
+          data: ptsAfter.map(d => ({ x: d.ano, y: d.valor })),
+          borderColor: corAfter,
+          backgroundColor: corAfter,
+          borderWidth: 2.4,
+          pointRadius: 4,
+          tension: 0
+        }
+      ];
+
+      if (showTrends) {
+        for (const [pts, reg, cor, nome] of [[ptsBefore, rBefore, corBefore, `Tendência ${labelBefore}`], [ptsAfter, rAfter, corAfter, `Tendência ${labelAfter}`]]) {
+          if (pts.length >= 2 && reg) {
+            datasets.push({
+              label: nome,
+              type: 'line',
+              data: [{ x: pts[0].ano, y: reg.intercept + reg.slope * pts[0].ano }, { x: pts[pts.length - 1].ano, y: reg.intercept + reg.slope * pts[pts.length - 1].ano }],
+              borderColor: cor,
+              borderWidth: 2,
+              borderDash: [3, 4],
+              pointRadius: 0,
+              tension: 0
+            });
+          }
+        }
+      }
+
+      const vals = dados.map(d => d.valor);
+      const autoMin = vals.length ? Math.min(...vals) : 0;
+      const autoMax = vals.length ? Math.max(...vals) : 10;
+      const pad = (autoMax - autoMin) * 0.08 || 1;
+
+      if (typeof Chart === 'undefined') {
+        document.getElementById('tsCdnFallback').classList.remove('hidden');
+      } else {
+        document.getElementById('tsCdnFallback').classList.add('hidden');
+        if (tsChart) tsChart.destroy();
+        tsChart = new Chart(document.getElementById('tsChartCanvas'), {
+          type: 'line',
+          data: { datasets },
+          plugins: [molduraPlugin],
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: false,
+            plugins: { legend: { display: false }, molduraPlugin: { enabled: frameStyle } },
+            scales: {
+              x: {
+                type: 'linear',
+                min: Number.isFinite(xMin) ? xMin : undefined,
+                max: Number.isFinite(xMax) ? xMax : undefined,
+                grid: { color: '#dddddd' },
+                ticks: { color: '#000', font: { family: 'Times New Roman, Georgia, serif', size: 13 }, callback: v => Math.round(v) }
+              },
+              y: {
+                min: yMinRaw !== '' ? Number(yMinRaw) : autoMin - pad,
+                max: yMaxRaw !== '' ? Number(yMaxRaw) : autoMax + pad,
+                title: { display: true, text: `${varName}${unitLabel}`, color: '#000', font: { family: 'Times New Roman, Georgia, serif', size: 16, weight: 'bold' } },
+                grid: { color: '#b9cde5' },
+                ticks: { color: '#000', font: { family: 'Times New Roman, Georgia, serif', size: 13 }, callback: v => fmtNum(v, useComma, 2) }
+              }
+            }
+          }
+        });
+      }
+
+      document.getElementById('tsSummaryCards').innerHTML = `
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm text-xs tabular-nums space-y-1">
+          <div class="flex items-center gap-2 mb-1 font-semibold uppercase text-slate-600"><span class="w-3 h-3 rounded-full" style="background:${corBefore}"></span>${labelBefore} (n=${dBefore?.n ?? 0})</div>
+          <div class="flex justify-between"><span>Média ± DP</span><strong>${dBefore ? `${fmtNum(dBefore.mean, useComma)} ± ${fmtNum(dBefore.sd, useComma)}` : '—'}</strong></div>
+          <div class="flex justify-between"><span>Declive / R²</span><strong>${rBefore ? `${fmtNum(rBefore.slope, useComma, 3)} / ${fmtNum(rBefore.r2, useComma, 3)}` : '—'}</strong></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm text-xs tabular-nums space-y-1">
+          <div class="flex items-center gap-2 mb-1 font-semibold uppercase text-slate-600"><span class="w-3 h-3 rounded-full" style="background:${corAfter}"></span>${labelAfter} (n=${dAfter?.n ?? 0})</div>
+          <div class="flex justify-between"><span>Média ± DP</span><strong>${dAfter ? `${fmtNum(dAfter.mean, useComma)} ± ${fmtNum(dAfter.sd, useComma)}` : '—'}</strong></div>
+          <div class="flex justify-between"><span>Declive / R²</span><strong>${rAfter ? `${fmtNum(rAfter.slope, useComma, 3)} / ${fmtNum(rAfter.r2, useComma, 3)}` : '—'}</strong></div>
+        </div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm text-xs tabular-nums space-y-1">
+          <div class="font-semibold uppercase text-slate-600 mb-1">Inferência</div>
+          <div class="flex justify-between"><span>Welch t (p)</span><strong>${Number.isFinite(tRes.t) ? `${fmtNum(tRes.t, useComma)} (${fmtP(tRes.p)})` : '—'}</strong></div>
+          <div class="flex justify-between"><span>Mann-Whitney U</span><strong>${Number.isFinite(uVal) ? fmtNum(uVal, useComma, 1) : '—'}</strong></div>
+        </div>
+      `;
+
+      document.getElementById('tsApaBox').value =
+        `A análise de série temporal interrompida para ${varName.toLowerCase()}${unitLabel} (corte em ${cutoff}) comparou ${labelBefore} (n = ${dBefore?.n ?? 0}; M = ${fmtNum(dBefore?.mean, useComma)}, DP = ${fmtNum(dBefore?.sd, useComma)}) e ${labelAfter} (n = ${dAfter?.n ?? 0}; M = ${fmtNum(dAfter?.mean, useComma)}, DP = ${fmtNum(dAfter?.sd, useComma)}). ` +
+        `O teste t de Welch registou t(${fmtNum(tRes.df, useComma, 1)}) = ${fmtNum(tRes.t, useComma)}, p ${fmtP(tRes.p)}, e a estatística U de Mann-Whitney foi ${fmtNum(uVal, useComma, 1)}.`;
+    }
+
+    function exportTsPng() {
+      if (!tsChart) return;
+      const chartCanvas = document.getElementById('tsChartCanvas');
+      const title = document.getElementById('tsTitle').value.trim() || 'Série temporal interrompida';
+      const out = document.createElement('canvas');
+      out.width = 2000; out.height = 1280;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.strokeStyle = '#000000'; ctx.lineWidth = 6;
+      ctx.strokeRect(10, 10, out.width - 20, out.height - 20);
+      ctx.font = 'bold 48px "Times New Roman", Georgia, serif';
+      const tw = ctx.measureText(title).width;
+      const boxW = Math.min(out.width - 120, tw + 64), boxH = 80, boxX = (out.width - boxW) / 2, boxY = 34;
+      ctx.fillRect(boxX, boxY, boxW, boxH);
+      ctx.strokeRect(boxX, boxY, boxW, boxH);
+      ctx.fillStyle = '#000000'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(title, out.width / 2, boxY + boxH / 2 + 2);
+      ctx.drawImage(chartCanvas, 60, 148, out.width - 120, out.height - 190);
+      const a = document.createElement('a');
+      a.download = `${slugVar()}_antes_depois.png`;
+      a.href = out.toDataURL('image/png', 1.0);
+      a.click();
+      showToast('PNG de alta resolução exportado.');
+    }
+
+    // =========================================================================
+    // 4B. MÓDULO BARRAS CATEGÓRICAS (criarConfigBarrasCategoricas)
+    // =========================================================================
+    function criarConfigBarrasCategoricas(itens, opcoes = {}) {
+      const useComma = opcoes.virgulaDecimal ?? true;
+      const decimais = opcoes.decimais ?? 2;
+      const asPercent = opcoes.comoPercentagem ?? false;
+      const showTopLabels = opcoes.mostrarRotulosTopo ?? true;
+      const yLabel = opcoes.ylabel ?? '%';
+      const sufixo = asPercent || yLabel.includes('%') ? '%' : '';
+      const total = itens.reduce((s, it) => s + Math.max(0, Number(it.valor) || 0), 0);
+
+      const valores = itens.map(it => {
+        const v = Math.max(0, Number(it.valor) || 0);
+        return asPercent && total > 0 ? (v / total) * 100 : v;
+      });
+      const cores = itens.map((it, i) => it.cor || CAT_PALETTE[i % CAT_PALETTE.length]);
+      const maxVal = Math.max(...valores, 10);
+
+      const fmt = v => `${fmtNum(v, useComma, decimais)}${sufixo}`;
+
+      const topLabelsPlugin = {
+        id: 'catTopLabelsPlugin',
+        afterDatasetsDraw(chart) {
+          if (!showTopLabels) return;
+          const { ctx } = chart;
+          const meta = chart.getDatasetMeta(0);
+          ctx.save();
+          ctx.font = 'normal 16px "Times New Roman", Georgia, serif';
+          ctx.fillStyle = '#000000';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          meta.data.forEach((bar, i) => ctx.fillText(fmt(valores[i]), bar.x, bar.y - 6));
+          ctx.restore();
+        }
+      };
+
+      return {
+        type: 'bar',
+        data: {
+          labels: itens.map(it => it.categoria),
+          datasets: [{
+            label: opcoes.titulo || 'Distribuição',
+            data: valores,
+            backgroundColor: cores,
+            borderColor: '#000000',
+            borderWidth: 1.6,
+            barPercentage: 0.72,
+            categoryPercentage: 0.85
+          }]
+        },
+        plugins: [topLabelsPlugin],
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: false,
+          layout: { padding: { top: showTopLabels ? 36 : 12, right: 12, bottom: 8, left: 6 } },
+          scales: {
+            x: { display: false, grid: { display: false } },
+            y: {
+              beginAtZero: true,
+              suggestedMax: maxVal * 1.18,
+              title: { display: Boolean(yLabel), text: yLabel, color: '#000', font: { family: 'Times New Roman, Georgia, serif', size: 17, weight: 'bold' } },
+              grid: { color: '#cfcfcf' },
+              ticks: { display: false }
+            }
+          },
+          plugins: { legend: { display: false } }
+        }
+      };
+    }
+
+    function renderCategoryTable() {
+      const wrap = document.getElementById('catRowsContainer');
+      wrap.innerHTML = catItems.map((it, i) => `
+        <div class="flex items-center gap-1.5">
+          <input type="color" value="${it.cor || CAT_PALETTE[i % CAT_PALETTE.length]}" data-cat-color="${i}" class="w-8 h-8 rounded border border-slate-300 cursor-pointer shrink-0" />
+          <input type="text" value="${it.categoria}" data-cat-label="${i}" class="flex-1 min-w-0 rounded-lg border border-slate-300 px-2 py-1 text-xs" />
+          <input type="number" step="any" value="${it.valor}" data-cat-val="${i}" class="w-20 rounded-lg border border-slate-300 px-2 py-1 text-xs tabular-nums" />
+          <button type="button" data-cat-del="${i}" class="px-2 py-1 rounded-lg text-xs text-red-700 hover:bg-red-50">×</button>
+        </div>`).join('');
+      document.getElementById('catRawInput').value = catItems.map(it => `${it.categoria};${it.valor}`).join('\n');
+    }
+
+    function renderCategoricalChart() {
+      const title = document.getElementById('catTitle').value.trim() || 'Distribuição Categórica';
+      const yLabel = document.getElementById('catYLabel').value.trim() || '%';
+      const decimais = Number(document.getElementById('catDecimals').value) || 2;
+      const asPercent = document.getElementById('catAsPercent').checked;
+      const showTopLabels = document.getElementById('catTopLabels').checked;
+      const showSideLegend = document.getElementById('catSideLegend').checked;
+      const useComma = document.getElementById('catComma').checked;
+      const frameStyle = document.getElementById('catFrameStyle').checked;
+
+      document.getElementById('catTitlePreview').textContent = title;
+      document.getElementById('catTitleWrap').classList.toggle('hidden', !frameStyle);
+      document.getElementById('catFrameWrap').classList.toggle('ts-frame', frameStyle);
+
+      const legendEl = document.getElementById('catLegendBox');
+      const chartCol = document.getElementById('catChartCol');
+      legendEl.classList.toggle('hidden', !showSideLegend);
+      chartCol.className = showSideLegend ? 'md:col-span-8 relative w-full h-[360px] sm:h-[420px]' : 'md:col-span-12 relative w-full h-[360px] sm:h-[420px]';
+
+      legendEl.innerHTML = catItems.map((it, i) => `
+        <div class="flex items-start gap-2.5">
+          <span class="w-3.5 h-3.5 mt-1 border border-black shrink-0" style="background:${it.cor || CAT_PALETTE[i % CAT_PALETTE.length]}"></span>
+          <span class="leading-snug text-black">${it.categoria}</span>
+        </div>`).join('');
+
+      const sumRaw = catItems.reduce((s, it) => s + Math.max(0, Number(it.valor) || 0), 0);
+      document.getElementById('catMetaSummary').textContent = asPercent
+        ? `n total = ${fmtNum(sumRaw, useComma, 0)} (convertido para %)`
+        : `Soma = ${fmtNum(sumRaw, useComma, decimais)}${yLabel.includes('%') ? '%' : ''}`;
+
+      const cfg = criarConfigBarrasCategoricas(catItems, {
+        titulo: title, ylabel: yLabel, decimais, comoPercentagem: asPercent,
+        mostrarRotulosTopo: showTopLabels, virgulaDecimal: useComma
+      });
+
+      if (typeof Chart === 'undefined') {
+        document.getElementById('catCdnFallback').classList.remove('hidden');
+      } else {
+        document.getElementById('catCdnFallback').classList.add('hidden');
+        if (catChart) catChart.destroy();
+        catChart = new Chart(document.getElementById('catChartCanvas'), cfg);
+      }
+
+      const parts = catItems.map(it => {
+        const v = Math.max(0, Number(it.valor) || 0);
+        const pct = asPercent && sumRaw > 0 ? (v / sumRaw) * 100 : v;
+        return `${it.categoria} (${fmtNum(pct, useComma, decimais)}%)`;
+      });
+      document.getElementById('catApaBox').value =
+        `A distribuição de ${title.toLowerCase()} (n = ${catItems.length} categorias) concentrou-se em ${parts.join(', ')}.`;
+    }
+
+    function exportCatPng() {
+      if (!catChart) return;
+      const out = document.createElement('canvas');
+      out.width = 2000; out.height = 1280;
+      const ctx = out.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, out.width, out.height);
+      const title = document.getElementById('catTitle').value.trim() || 'Distribuição Categórica';
+      if (document.getElementById('catFrameStyle').checked) {
+        ctx.strokeStyle = '#000000'; ctx.lineWidth = 6;
+        ctx.strokeRect(10, 10, out.width - 20, out.height - 20);
+        ctx.font = 'bold 46px "Times New Roman", Georgia, serif';
+        const tw = ctx.measureText(title).width;
+        const bw = Math.min(out.width - 120, tw + 64), bh = 78, bx = (out.width - bw) / 2, by = 32;
+        ctx.fillRect(bx, by, bw, bh); ctx.strokeRect(bx, by, bw, bh);
+        ctx.fillStyle = '#000000'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(title, out.width / 2, by + bh / 2 + 2);
+      }
+      const showLegend = document.getElementById('catSideLegend').checked;
+      const chartW = showLegend ? 1280 : 1860;
+      ctx.drawImage(document.getElementById('catChartCanvas'), 60, 145, chartW, 1080);
+      if (showLegend) {
+        const lx = 1380, ly = 160, lw = 550, lh = 1050;
+        ctx.strokeStyle = '#000000'; ctx.lineWidth = 4; ctx.strokeRect(lx, ly, lw, lh);
+        ctx.fillStyle = '#000000'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.font = '36px "Times New Roman", Georgia, serif';
+        let cy = ly + 36;
+        catItems.forEach((it, i) => {
+          ctx.fillStyle = it.cor || CAT_PALETTE[i % CAT_PALETTE.length];
+          ctx.fillRect(lx + 24, cy + 6, 32, 32);
+          ctx.strokeRect(lx + 24, cy + 6, 32, 32);
+          ctx.fillStyle = '#000000';
+          ctx.fillText(it.categoria.slice(0, 32), lx + 72, cy);
+          cy += 110;
+        });
+      }
+      const a = document.createElement('a');
+      a.download = 'barras_categoricas.png';
+      a.href = out.toDataURL('image/png', 1.0);
+      a.click();
+      showToast('PNG de barras categóricas exportado.');
+    }
+
+    function populateSelectors() {
+      const { headers, rows, numericCols } = state;
+      document.getElementById('datasetStats').textContent = `${rows.length} linhas · ${headers.length} colunas`;
+      const fill = (id, opts, idx = 0) => {
+        const el = document.getElementById(id);
+        el.innerHTML = opts.map(o => `<option value="${o}">${o}</option>`).join('');
+        if (opts[idx]) el.value = opts[idx];
+      };
+      const cats = headers.filter(h => !numericCols.includes(h));
+      fill('varNum', numericCols, 0);
+      fill('varGroup', cats.length ? cats : headers, 0);
+      fill('varPaired', numericCols, Math.min(1, numericCols.length - 1));
+      fill('varPred2', numericCols, Math.min(2, numericCols.length - 1));
+      const items = headers.filter(h => /item|q\d|likert/i.test(h));
+      const src = items.length >= 2 ? items : numericCols;
+      document.getElementById('cronbachCheckboxes').innerHTML = src.map((c, i) => `
+        <label class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-100 text-xs cursor-pointer">
+          <input type="checkbox" class="cron-cb rounded" value="${c}" ${i < 5 ? 'checked' : ''} /><span>${c}</span>
+        </label>`).join('');
+    }
+
+    function runStatsAnalysis() {
+      if (!state.rows.length || !state.numericCols.length) return;
+      const varNum = document.getElementById('varNum').value;
+      const varGroup = document.getElementById('varGroup').value;
+      const varPaired = document.getElementById('varPaired').value;
+      const varPred2 = document.getElementById('varPred2').value;
+      const welch = document.getElementById('welchToggle').checked;
+      const alpha = Number(document.getElementById('alphaLevel').value);
+
+      const y = state.rows.map(r => Number(r[varNum])).filter(Number.isFinite);
+      const dY = descriptive(y);
+
+      const gMap = new Map();
+      state.rows.forEach(r => {
+        const k = String(r[varGroup] ?? 'Grupo');
+        if (!gMap.has(k)) gMap.set(k, []);
+        gMap.get(k).push(Number(r[varNum]));
+      });
+      const groups = [...gMap.entries()];
+      const indRes = groups.length === 2 ? welchT(groups[0][1], groups[1][1]) : null;
+      const uVal = groups.length === 2 ? mannWhitneyU(groups[0][1], groups[1][1]) : NaN;
+
+      // ANOVA + Bonferroni
+      let anova = null;
+      const bonfPairs = [];
+      if (groups.length >= 3) {
+        const valid = groups.filter(g => g[1].length >= 2);
+        const k = valid.length, N = valid.reduce((s, g) => s + g[1].length, 0);
+        const grand = valid.flat().reduce((a, b) => a + b, 0) / N;
+        const means = valid.map(g => g[1].reduce((a, b) => a + b, 0) / g[1].length);
+        const ssB = valid.reduce((s, g, i) => s + g[1].length * (means[i] - grand) ** 2, 0);
+        const ssW = valid.reduce((s, g, i) => s + g[1].reduce((a, v) => a + (v - means[i]) ** 2, 0), 0);
+        const df1 = k - 1, df2 = N - k;
+        const F = df2 > 0 && ssW > 0 ? (ssB / df1) / (ssW / df2) : 0;
+        anova = { F, df1, df2, p: fPValue(F, df1, df2), eta2: (ssB + ssW) > 0 ? ssB / (ssB + ssW) : 0 };
+        const mComp = (k * (k - 1)) / 2;
+        for (let i = 0; i < valid.length; i++) for (let j = i + 1; j < valid.length; j++) {
+          const wt = welchT(valid[i][1], valid[j][1]);
+          bonfPairs.push(`${valid[i][0]} vs. ${valid[j][0]}: p_adj = ${fmtP(Math.min(1, wt.p * mComp))}`);
+        }
+      }
+      document.getElementById('bonferroniBox').classList.toggle('hidden', !bonfPairs.length);
+      document.getElementById('bonferroniList').innerHTML = bonfPairs.map(p => `<div>${p}</div>`).join('');
+
+      // Emparelhado
+      const x1 = state.rows.map(r => Number(r[varPaired]));
+      const diffs = y.map((v, i) => v - x1[i]).filter(Number.isFinite);
+      const dDiff = descriptive(diffs);
+      const pairedT = (varNum !== varPaired && dDiff && dDiff.n >= 2) ? { t: dDiff.mean / (dDiff.se || 1), df: dDiff.n - 1, p: tPValue(dDiff.mean / (dDiff.se || 1), dDiff.n - 1) } : null;
+
+      // Pearson & Spearman
+      const pairs = y.map((v, i) => [v, x1[i]]).filter(p => p.every(Number.isFinite));
+      let corr = null;
+      if (pairs.length >= 3 && varNum !== varPaired) {
+        const xs = pairs.map(p => p[1]), ys = pairs.map(p => p[0]), n = pairs.length;
+        const mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
+        let num = 0, dx = 0, dy = 0;
+        for (let i = 0; i < n; i++) { num += (xs[i] - mx) * (ys[i] - my); dx += (xs[i] - mx) ** 2; dy += (ys[i] - my) ** 2; }
+        const r = dx && dy ? num / Math.sqrt(dx * dy) : 0;
+        const rx = ranks(xs), ry = ranks(ys);
+        const mrx = rx.reduce((a, b) => a + b, 0) / n, mry = ry.reduce((a, b) => a + b, 0) / n;
+        let sn = 0, sdx = 0, sdy = 0;
+        for (let i = 0; i < n; i++) { sn += (rx[i] - mrx) * (ry[i] - mry); sdx += (rx[i] - mrx) ** 2; sdy += (ry[i] - mry) ** 2; }
+        const rho = sdx && sdy ? sn / Math.sqrt(sdx * sdy) : 0;
+        const slope = dx ? num / dx : 0;
+        corr = { r, p: tPValue(r * Math.sqrt((n - 2) / Math.max(1e-9, 1 - r * r)), n - 2), rho, slope, intercept: my - slope * mx };
+      }
+
+      // Regressão Múltipla
+      const x2 = state.rows.map(r => Number(r[varPred2]));
+      const regM = multipleRegression(y, x1, x2);
+
+      // Qui-quadrado / Fisher
+      const catCols = state.headers.filter(h => !state.numericCols.includes(h));
+      const chiRes = catCols.length >= 2 ? chiSquare2x2(state.rows, catCols[0], catCols[1]) : null;
+
+      // Alfa de Cronbach
+      const cronCols = [...document.querySelectorAll('.cron-cb:checked')].map(el => el.value);
+      let cron = null;
+      if (cronCols.length >= 2) {
+        const cols = cronCols.map(c => state.rows.map(r => Number(r[c])));
+        const k = cols.length, n = cols[0].length;
+        const sumVar = cols.reduce((s, c) => s + (descriptive(c)?.variance ?? 0), 0);
+        const totals = Array.from({ length: n }, (_, i) => cols.reduce((s, c) => s + c[i], 0));
+        const totVar = descriptive(totals)?.variance ?? 0;
+        if (totVar > 0) cron = { alpha: (k / (k - 1)) * (1 - sumVar / totVar), k };
+      }
+
+      const card = (title, badge, rowsHtml) => `
+        <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-sm font-semibold text-slate-900">${title}</h4>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-indigo-50 text-indigo-800 border border-indigo-200">${badge}</span>
+          </div>
+          <div class="text-xs tabular-nums space-y-1 text-slate-700">${rowsHtml}</div>
+        </article>`;
+
+      const cards = [];
+      if (indRes) cards.push(card(welch ? 'Teste t de Welch' : 'Teste t Independente', `p ${fmtP(indRes.p)}`, `<div class="flex justify-between"><span>t(${fmtNum(indRes.df, true, 1)}) / U</span><strong>${fmtNum(indRes.t)} / ${fmtNum(uVal, true, 1)}</strong></div><div class="flex justify-between"><span>d de Cohen</span><strong>${fmtNum(indRes.d)}</strong></div>`));
+      if (pairedT) cards.push(card('Teste t Emparelhado', `p ${fmtP(pairedT.p)}`, `<div class="flex justify-between"><span>t(${pairedT.df})</span><strong>${fmtNum(pairedT.t)}</strong></div>`));
+      if (anova) cards.push(card('ANOVA de 1 Fator', `p ${fmtP(anova.p)}`, `<div class="flex justify-between"><span>F(${anova.df1}, ${anova.df2})</span><strong>${fmtNum(anova.F)}</strong></div><div class="flex justify-between"><span>η²</span><strong>${fmtNum(anova.eta2)}</strong></div>`));
+      if (corr) cards.push(card('Pearson &amp; Spearman', `p ${fmtP(corr.p)}`, `<div class="flex justify-between"><span>r / ρ</span><strong>${fmtNum(corr.r)} / ${fmtNum(corr.rho)}</strong></div>`));
+      if (regM) cards.push(card('Regressão Múltipla', `R²aj = ${fmtNum(regM.adjR2, true, 3)}`, `<div class="flex justify-between"><span>b₀, b₁, b₂</span><strong>${fmtNum(regM.beta[0])}, ${fmtNum(regM.beta[1])}, ${fmtNum(regM.beta[2])}</strong></div>`));
+      if (chiRes) cards.push(card(chiRes.minExp < 5 ? 'Fisher / Qui-quadrado (n<5)' : 'Qui-quadrado (2×2)', `p ${fmtP(chiRes.p)}`, `<div class="flex justify-between"><span>χ²</span><strong>${fmtNum(chiRes.chi2)}</strong></div>`));
+      if (cron) cards.push(card('Alfa de Cronbach', `${cron.k} itens`, `<div class="flex justify-between"><span>α</span><strong>${fmtNum(cron.alpha, true, 3)}</strong></div>`));
+      document.getElementById('testsGrid').innerHTML = cards.join('');
+
+      document.getElementById('descTableBody').innerHTML = state.numericCols.map(c => {
+        const d = descriptive(state.rows.map(r => Number(r[c])));
+        return `<tr><td class="py-2 pr-3 font-medium">${c}</td><td class="px-2">${d.n}</td><td class="px-2">${fmtNum(d.mean)}</td><td class="px-2">${fmtNum(d.median)}</td><td class="px-2">${fmtNum(d.sd)}</td><td class="px-2">${fmtNum(d.iqr)}</td><td class="px-2">${fmtNum(d.skew)}</td><td class="pl-2">${fmtNum(d.jb)} (${fmtP(d.jbP)})</td></tr>`;
+      }).join('');
+
+      if (typeof Chart !== 'undefined') {
+        Object.values(charts).forEach(ch => ch && ch.destroy());
+        charts.groups = new Chart(document.getElementById('chartGroups'), {
+          type: 'bar',
+          data: { labels: groups.map(g => g[0]), datasets: [{ label: varNum, data: groups.map(g => descriptive(g[1]).mean), backgroundColor: '#1e293b', borderRadius: 8 }] },
+          options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+        });
+        const pts = pairs.map(p => ({ x: p[1], y: p[0] }));
+        charts.scatter = new Chart(document.getElementById('chartScatter'), {
+          type: 'scatter',
+          data: {
+            datasets: [
+              { label: `${varNum} vs ${varPaired}`, data: pts, backgroundColor: '#3b6ec2' },
+              ...(corr && pts.length >= 2 ? [{ type: 'line', label: 'Regressão', data: [{ x: Math.min(...pts.map(p => p.x)), y: corr.intercept + corr.slope * Math.min(...pts.map(p => p.x)) }, { x: Math.max(...pts.map(p => p.x)), y: corr.intercept + corr.slope * Math.max(...pts.map(p => p.x)) }], borderColor: '#e87722', borderWidth: 2, pointRadius: 0 }] : [])
+            ]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+      }
+
+      const apa = [`Para a variável ${varNum} (n = ${dY.n}), registou-se M = ${fmtNum(dY.mean)}, DP = ${fmtNum(dY.sd)} e Jarque-Bera aproximado = ${fmtNum(dY.jb)} (p ${fmtP(dY.jbP)}).`];
+      if (indRes) apa.push(`Na comparação entre grupos, obteve-se t(${fmtNum(indRes.df, true, 1)}) = ${fmtNum(indRes.t)}, p ${fmtP(indRes.p)}, d = ${fmtNum(indRes.d)} (U = ${fmtNum(uVal, true, 1)}).`);
+      if (anova) apa.push(`A ANOVA de 1 fator indicou F(${anova.df1}, ${anova.df2}) = ${fmtNum(anova.F)}, p ${fmtP(anova.p)}, η² = ${fmtNum(anova.eta2)}.`);
+      if (regM) apa.push(`O modelo de regressão múltipla apresentou R² ajustado = ${fmtNum(regM.adjR2, true, 3)}.`);
+      if (cron) apa.push(`A consistência interna (Alfa de Cronbach) foi α = ${fmtNum(cron.alpha, true, 3)} (${cron.k} itens).`);
+      document.getElementById('apaReportBox').value = apa.join('\n\n');
+    }
+
+    function applyPreset(key) {
+      const p = PRESETS[key] || PRESETS.generico;
+      document.getElementById('tsTitle').value = p.titulo;
+      document.getElementById('tsVarName').value = p.variavel;
+      document.getElementById('tsUnit').value = p.unidade;
+      document.getElementById('tsLabelBefore').value = p.labelAntes;
+      document.getElementById('tsLabelAfter').value = p.labelDepois;
+      document.getElementById('tsCutoff').value = p.anoCorte;
+      document.getElementById('tsXMin').value = p.xMin;
+      document.getElementById('tsXMax').value = p.xMax;
+      document.getElementById('tsYMin').value = p.yMin;
+      document.getElementById('tsYMax').value = p.yMax;
+      document.getElementById('tsTrends').checked = p.trends;
+      document.getElementById('tsComma').checked = p.comma;
+      document.getElementById('tsFrameStyle').checked = p.frameStyle;
+      document.getElementById('tsDataInput').value = p.dados;
+      invertColors = p.invertColors;
+      renderTimeSeries();
+    }
+
+    function loadSample(key) {
+      const csv = SAMPLES[key] || SAMPLES.independent;
+      document.getElementById('csvInput').value = csv;
+      const p = parseCSV(csv);
+      state.headers = p.headers; state.rows = p.rows; state.numericCols = p.numericCols;
+      populateSelectors();
+      runStatsAnalysis();
+    }
+
+    // =========================================================================
+    // 6. EVENTOS
+    // =========================================================================
+    document.querySelectorAll('.app-nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.app-nav-btn').forEach(b => b.className = 'app-nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 hover:bg-white transition');
+        btn.className = 'app-nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-900 text-white shadow-sm transition';
+        const view = btn.dataset.appView;
+        document.getElementById('view-ts').classList.toggle('hidden', view !== 'ts');
+        document.getElementById('view-cat').classList.toggle('hidden', view !== 'cat');
+        document.getElementById('view-stats').classList.toggle('hidden', view !== 'stats');
+        if (view === 'ts') renderTimeSeries();
+        else if (view === 'cat') renderCategoricalChart();
+        else runStatsAnalysis();
+      });
+    });
+
+    document.getElementById('presetSelect').addEventListener('change', e => applyPreset(e.target.value));
+    document.getElementById('btnGlobalRun').addEventListener('click', () => { renderTimeSeries(); renderCategoricalChart(); runStatsAnalysis(); showToast('Análises atualizadas.'); });
+
+    document.getElementById('catBtnAddRow').addEventListener('click', () => {
+      catItems.push({ categoria: `Categoria ${catItems.length + 1}`, valor: 10, cor: CAT_PALETTE[catItems.length % CAT_PALETTE.length] });
+      renderCategoryTable(); renderCategoricalChart();
+    });
+    document.getElementById('catRowsContainer').addEventListener('input', e => {
+      const idx = Number(e.target.dataset.catLabel ?? e.target.dataset.catVal ?? e.target.dataset.catColor ?? -1);
+      if (idx < 0 || !catItems[idx]) return;
+      if (e.target.dataset.catLabel !== undefined) catItems[idx].categoria = e.target.value;
+      if (e.target.dataset.catVal !== undefined) catItems[idx].valor = Number(e.target.value) || 0;
+      if (e.target.dataset.catColor !== undefined) catItems[idx].cor = e.target.value;
+      renderCategoricalChart();
+    });
+    document.getElementById('catRowsContainer').addEventListener('click', e => {
+      const del = e.target.dataset.catDel;
+      if (del === undefined) return;
+      catItems.splice(Number(del), 1);
+      renderCategoryTable(); renderCategoricalChart();
+    });
+    document.getElementById('catBtnApplyRaw').addEventListener('click', () => {
+      const parsed = document.getElementById('catRawInput').value.split(/\r?\n/).map(l => l.trim()).filter(Boolean).map((l, i) => {
+        const sep = l.includes(';') ? ';' : ',';
+        const p = l.split(sep);
+        return { categoria: (p[0] || `Categoria ${i + 1}`).trim(), valor: Number((p[1] || '0').replace(',', '.')) || 0, cor: CAT_PALETTE[i % CAT_PALETTE.length] };
+      });
+      if (parsed.length) { catItems = parsed; renderCategoryTable(); renderCategoricalChart(); }
+    });
+    document.getElementById('catBtnPresetPct').addEventListener('click', () => {
+      catItems = [
+        { categoria: 'Funcionários públicos (professores da EPC)', valor: 8.75, cor: CAT_PALETTE[0] },
+        { categoria: 'Sector privado (SASOL, WK, etc.)', valor: 16.25, cor: CAT_PALETTE[1] },
+        { categoria: 'Conta própria (comércio e oficinas)', valor: 43.75, cor: CAT_PALETTE[2] },
+        { categoria: 'Outras atividades', valor: 31.25, cor: CAT_PALETTE[3] }
+      ];
+      document.getElementById('catTitle').value = 'Situação Profissional';
+      document.getElementById('catAsPercent').checked = false;
+      renderCategoryTable();
+      renderCategoricalChart();
+      showToast('Dados em percentagens carregados.');
+    });
+    document.getElementById('catBtnPresetCounts').addEventListener('click', () => {
+      catItems = [
+        { categoria: 'Funcionários públicos (professores da EPC)', valor: 7, cor: CAT_PALETTE[0] },
+        { categoria: 'Sector privado (SASOL, WK, etc.)', valor: 13, cor: CAT_PALETTE[1] },
+        { categoria: 'Conta própria (comércio e oficinas)', valor: 35, cor: CAT_PALETTE[2] },
+        { categoria: 'Outras atividades', valor: 25, cor: CAT_PALETTE[3] }
+      ];
+      document.getElementById('catTitle').value = 'Situação Profissional';
+      document.getElementById('catAsPercent').checked = true;
+      renderCategoryTable();
+      renderCategoricalChart();
+      showToast('Contagens brutas (n=80) carregadas e convertidas em %.');
+    });
+    document.getElementById('catFileInput').addEventListener('change', async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      document.getElementById('catRawInput').value = await f.text();
+      document.getElementById('catBtnApplyRaw').click();
+    });
+    ['catTitle', 'catYLabel', 'catDecimals', 'catAsPercent', 'catTopLabels', 'catSideLegend', 'catComma', 'catFrameStyle'].forEach(id => {
+      document.getElementById(id).addEventListener('input', renderCategoricalChart);
+      document.getElementById(id).addEventListener('change', renderCategoricalChart);
+    });
+    document.getElementById('catBtnRender').addEventListener('click', renderCategoricalChart);
+    document.getElementById('catBtnExportPng').addEventListener('click', exportCatPng);
+    document.getElementById('catBtnCopyApa').addEventListener('click', () => copyText(document.getElementById('catApaBox').value));
+    document.getElementById('catBtnExportTxt').addEventListener('click', () => downloadFile('barras_categoricas_apa.txt', document.getElementById('catApaBox').value, 'text/plain;charset=utf-8'));
+
+    document.getElementById('tsBtnApply').addEventListener('click', renderTimeSeries);
+    document.getElementById('tsBtnInvertColors').addEventListener('click', () => { invertColors = !invertColors; renderTimeSeries(); });
+    document.getElementById('tsBtnExportPng').addEventListener('click', exportTsPng);
+    document.getElementById('tsBtnCopyApa').addEventListener('click', () => copyText(document.getElementById('tsApaBox').value));
+    document.getElementById('tsBtnExportTxt').addEventListener('click', () => downloadFile(`${slugVar()}_apa.txt`, document.getElementById('tsApaBox').value, 'text/plain;charset=utf-8'));
+    document.getElementById('tsBtnExportMd').addEventListener('click', () => downloadFile(`${slugVar()}_apa.md`, '# Discussão Série Temporal (APA)\n\n' + document.getElementById('tsApaBox').value, 'text/markdown;charset=utf-8'));
+    document.getElementById('tsFileInput').addEventListener('change', async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      document.getElementById('tsDataInput').value = await f.text();
+      renderTimeSeries();
+    });
+
+    document.getElementById('sampleSelect').addEventListener('change', e => loadSample(e.target.value));
+    document.getElementById('btnParseCsv').addEventListener('click', () => {
+      const p = parseCSV(document.getElementById('csvInput').value);
+      state.headers = p.headers; state.rows = p.rows; state.numericCols = p.numericCols;
+      populateSelectors();
+      runStatsAnalysis();
+    });
+    document.getElementById('fileInput').addEventListener('change', async e => {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      document.getElementById('csvInput').value = await f.text();
+      document.getElementById('btnParseCsv').click();
+    });
+    ['varNum', 'varGroup', 'varPaired', 'varPred2', 'welchToggle', 'alphaLevel'].forEach(id => {
+      document.getElementById(id).addEventListener('change', runStatsAnalysis);
+    });
+    document.getElementById('cronbachCheckboxes').addEventListener('change', runStatsAnalysis);
+
+    document.querySelectorAll('.main-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.main-tab').forEach(b => b.className = 'main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-600 hover:bg-slate-100 transition');
+        btn.className = 'main-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium bg-indigo-900 text-white transition';
+        const tab = btn.dataset.mainTab;
+        ['tests', 'descriptives', 'charts', 'report'].forEach(id => {
+          document.getElementById(`tab-${id}`).classList.toggle('hidden', id !== tab);
+        });
+      });
+    });
+
+    document.getElementById('btnCopyApaTab').addEventListener('click', () => copyText(document.getElementById('apaReportBox').value));
+    document.getElementById('btnExportTxt').addEventListener('click', () => downloadFile('discussao_monografia_apa.txt', document.getElementById('apaReportBox').value, 'text/plain;charset=utf-8'));
+    document.getElementById('btnExportMd').addEventListener('click', () => downloadFile('discussao_monografia_apa.md', '# Discussão Estatística (APA)\n\n' + document.getElementById('apaReportBox').value, 'text/markdown;charset=utf-8'));
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyPreset('generico');
+      renderCategoryTable();
+      renderCategoricalChart();
+      loadSample('independent');
+      initAuthSystem();
+    });
+
+    // =========================================================================
+    // 7. SISTEMA DE LOGIN & CÓDIGOS DE ACESSO COM EXPIRAÇÃO (IN-MEMORY)
+    // =========================================================================
+    const ADMIN_CREDENTIALS = Object.freeze({ user: 'sunobernardo@gmail.com', pass: '840525220.$u' });
+    let adminFailedAttempts = 0;
+    let adminLockoutUntil = 0;
+    const ACCESS_DURATIONS = {
+      '2h': { label: '2 horas', ms: 2 * 60 * 60 * 1000, tag: '2HR' },
+      '5h': { label: '5 horas', ms: 5 * 60 * 60 * 1000, tag: '5HR' },
+      '1d': { label: '1 dia', ms: 24 * 60 * 60 * 1000, tag: '1D' },
+      '3d': { label: '3 dias', ms: 3 * 24 * 60 * 60 * 1000, tag: '3D' },
+      '1w': { label: '1 semana', ms: 7 * 24 * 60 * 60 * 1000, tag: '1SEM' },
+      '2w': { label: '2 semanas', ms: 14 * 24 * 60 * 60 * 1000, tag: '2SEM' },
+      '1m': { label: '1 mês', ms: 30 * 24 * 60 * 60 * 1000, tag: '1MES' },
+      '3m': { label: '3 meses', ms: 90 * 24 * 60 * 60 * 1000, tag: '3MES' },
+      '1y': { label: '1 ano', ms: 365 * 24 * 60 * 60 * 1000, tag: '1ANO' },
+      '3y': { label: '3 anos', ms: 3 * 365 * 24 * 60 * 60 * 1000, tag: '3ANO' }
+    };
+
+    let accessCodes = [];
+    let currentSession = null; // { role: 'admin' | 'user', code?: string, expiresAt?: number }
+    let sessionTimer = null;
+
+    function randomToken(len = 6) {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function formatRemaining(ms) {
+      if (ms <= 0) return 'Expirado';
+      const totalSec = Math.floor(ms / 1000);
+      const days = Math.floor(totalSec / 86400);
+      const hrs = Math.floor((totalSec % 86400) / 3600);
+      const mins = Math.floor((totalSec % 3600) / 60);
+      const secs = totalSec % 60;
+      if (days > 0) return `${days}d ${hrs}h ${mins}m`;
+      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    function showAuthError(msg) {
+      const el = document.getElementById('authError');
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function updateSessionBadge() {
+      const badge = document.getElementById('sessionBadge');
+      const btnAdmin = document.getElementById('btnOpenAdmin');
+      const btnLogout = document.getElementById('btnLogout');
+      if (!currentSession) {
+        badge.classList.add('hidden');
+        btnAdmin.classList.add('hidden');
+        btnLogout.classList.add('hidden');
+        return;
+      }
+      btnLogout.classList.remove('hidden');
+      badge.classList.remove('hidden');
+      if (currentSession.role === 'admin') {
+        badge.textContent = 'Admin ativo';
+        btnAdmin.classList.remove('hidden');
+      } else {
+        btnAdmin.classList.add('hidden');
+        const rem = currentSession.expiresAt - Date.now();
+        if (rem <= 0) {
+          logoutSession('O teu código de acesso expirou.');
+          return;
+        }
+        badge.textContent = `Expira em ${formatRemaining(rem)}`;
+      }
+    }
+
+    function startSession(session) {
+      currentSession = session;
+      document.getElementById('authGate').classList.add('hidden');
+      showAuthError('');
+      updateSessionBadge();
+      clearInterval(sessionTimer);
+      sessionTimer = setInterval(() => {
+        updateSessionBadge();
+        if (!document.getElementById('adminModal').classList.contains('hidden')) {
+          renderAdminCodes();
+        }
+      }, 1000);
+    }
+
+    function logoutSession(reasonMsg) {
+      currentSession = null;
+      clearInterval(sessionTimer);
+      document.getElementById('adminModal').classList.add('hidden');
+      document.getElementById('adminModal').classList.remove('flex');
+      document.getElementById('authGate').classList.remove('hidden');
+      updateSessionBadge();
+      if (reasonMsg) showAuthError(reasonMsg);
+    }
+
+    function renderAdminCodes() {
+      const tbody = document.getElementById('adminCodesTable');
+      const countEl = document.getElementById('adminCodeCount');
+      countEl.textContent = `${accessCodes.length} código${accessCodes.length === 1 ? '' : 's'}`;
+      if (!accessCodes.length) {
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">Ainda não geraste nenhum código nesta sessão.</td></tr>';
+        return;
+      }
+      const now = Date.now();
+      tbody.innerHTML = accessCodes.map((c, idx) => {
+        const expired = c.revoked || (c.expiresAt && c.expiresAt <= now);
+        const statusText = c.revoked
+          ? 'Revogado'
+          : !c.activatedAt
+            ? 'Por ativar'
+            : expired
+              ? 'Expirado'
+              : `Ativo (${formatRemaining(c.expiresAt - now)})`;
+        const statusCls = expired ? 'bg-red-50 text-red-700 border-red-200' : c.activatedAt ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200';
+        return `
+          <tr>
+            <td class="py-2.5 px-3 font-mono font-semibold text-slate-900">${c.code}</td>
+            <td class="py-2.5 px-3">${c.durationLabel}</td>
+            <td class="py-2.5 px-3 text-slate-600">${c.note || '—'}</td>
+            <td class="py-2.5 px-3"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium border ${statusCls} tabular-nums">${statusText}</span></td>
+            <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
+              <button type="button" data-copy-code="${c.code}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Copiar</button>
+              <button type="button" data-revoke-idx="${idx}" class="px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium">Revogar</button>
+              <button type="button" data-del-idx="${idx}" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-medium">Apagar</button>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function initAuthSystem() {
+      const tabUser = document.getElementById('authTabUser');
+      const tabAdmin = document.getElementById('authTabAdmin');
+      const userForm = document.getElementById('authUserForm');
+      const adminForm = document.getElementById('authAdminForm');
+
+      tabUser.addEventListener('click', () => {
+        tabUser.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+        tabAdmin.className = 'py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+        userForm.classList.remove('hidden');
+        adminForm.classList.add('hidden');
+        showAuthError('');
+      });
+
+      tabAdmin.addEventListener('click', () => {
+        tabAdmin.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+        tabUser.className = 'py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
+        adminForm.classList.remove('hidden');
+        userForm.classList.add('hidden');
+        showAuthError('');
+      });
+
+      adminForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const now = Date.now();
+        if (now < adminLockoutUntil) {
+          const secs = Math.ceil((adminLockoutUntil - now) / 1000);
+          showAuthError(`Acesso de administrador bloqueado temporariamente. Tenta novamente em ${secs}s.`);
+          return;
+        }
+        const u = document.getElementById('authAdminUser').value.trim().toLowerCase();
+        const p = document.getElementById('authAdminPass').value;
+        document.getElementById('authAdminPass').value = '';
+        if (u === ADMIN_CREDENTIALS.user.toLowerCase() && p === ADMIN_CREDENTIALS.pass) {
+          adminFailedAttempts = 0;
+          adminLockoutUntil = 0;
+          startSession({ role: 'admin' });
+          showToast('Sessão de administrador iniciada.');
+        } else {
+          adminFailedAttempts++;
+          if (adminFailedAttempts >= 5) {
+            adminLockoutUntil = Date.now() + 5 * 60 * 1000;
+            adminFailedAttempts = 0;
+            showAuthError('Demasiadas tentativas falhadas. Acesso bloqueado por 5 minutos.');
+          } else {
+            showAuthError(`Credenciais inválidas. Tentativa ${adminFailedAttempts} de 5.`);
+          }
+        }
+      });
+
+      userForm.addEventListener('submit', e => {
+        e.preventDefault();
+        const raw = document.getElementById('authCodeInput').value.trim().toUpperCase();
+        if (!raw) {
+          showAuthError('Insere um código de acesso válido.');
+          return;
+        }
+        const entry = accessCodes.find(c => c.code === raw);
+        if (!entry) {
+          showAuthError('Código não encontrado. Pede um código válido ao administrador.');
+          return;
+        }
+        if (entry.revoked) {
+          showAuthError('Este código foi revogado pelo administrador.');
+          return;
+        }
+        const now = Date.now();
+        if (!entry.activatedAt) {
+          entry.activatedAt = now;
+          entry.expiresAt = now + entry.durationMs;
+        }
+        if (entry.expiresAt <= now) {
+          showAuthError('Este código de acesso já expirou.');
+          return;
+        }
+        startSession({ role: 'user', code: entry.code, expiresAt: entry.expiresAt });
+        showToast(`Acesso autorizado (${entry.durationLabel}).`);
+      });
+
+      document.getElementById('btnOpenAdmin').addEventListener('click', () => {
+        renderAdminCodes();
+        document.getElementById('adminModal').classList.remove('hidden');
+        document.getElementById('adminModal').classList.add('flex');
+      });
+
+      document.getElementById('btnCloseAdmin').addEventListener('click', () => {
+        document.getElementById('adminModal').classList.add('hidden');
+        document.getElementById('adminModal').classList.remove('flex');
+      });
+
+      document.getElementById('btnLogout').addEventListener('click', () => logoutSession(''));
+
+      document.getElementById('btnGenerateCode').addEventListener('click', () => {
+        const key = document.getElementById('adminDuration').value;
+        const dur = ACCESS_DURATIONS[key];
+        const note = document.getElementById('adminNote').value.trim();
+        const code = `MDS-${dur.tag}-${randomToken(6)}`;
+        accessCodes.unshift({
+          code,
+          durationKey: key,
+          durationLabel: dur.label,
+          durationMs: dur.ms,
+          note,
+          createdAt: Date.now(),
+          activatedAt: null,
+          expiresAt: null,
+          revoked: false
+        });
+        document.getElementById('adminNote').value = '';
+        renderAdminCodes();
+        copyText(code);
+        showToast(`Código ${code} gerado (${dur.label}).`);
+      });
+
+      document.getElementById('adminCodesTable').addEventListener('click', e => {
+        const copyCode = e.target.dataset.copyCode;
+        if (copyCode) {
+          copyText(copyCode);
+          return;
+        }
+        const revokeIdx = e.target.dataset.revokeIdx;
+        if (revokeIdx !== undefined) {
+          accessCodes[Number(revokeIdx)].revoked = true;
+          renderAdminCodes();
+          showToast('Código revogado.');
+          return;
+        }
+        const delIdx = e.target.dataset.delIdx;
+        if (delIdx !== undefined) {
+          accessCodes.splice(Number(delIdx), 1);
+          renderAdminCodes();
+          showToast('Código removido.');
+        }
+      });
+    }
+  </script>
+</body>
+</html>
