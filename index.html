@@ -78,7 +78,7 @@
         <!-- Indicador de estado da ligação à nuvem -->
         <div id="cloudStatusBadge" class="flex items-center justify-center gap-2 rounded-lg bg-slate-100 px-3 py-1.5 text-[11px] font-medium text-slate-600">
           <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse" id="cloudStatusDot"></span>
-          <span id="cloudStatusText">A ligar ao servidor de credenciais...</span>
+          <span id="cloudStatusText">A ligar ao Supabase...</span>
         </div>
 
         <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
@@ -127,8 +127,8 @@
     <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3">
         <div>
-          <h2 class="academic-title text-lg font-semibold">Painel de Administração — Códigos na Nuvem</h2>
-          <p class="text-xs text-slate-300">Sincronização em tempo real entre todos os dispositivos e navegadores</p>
+          <h2 class="academic-title text-lg font-semibold">Painel de Administração — Códigos de Acesso</h2>
+          <p id="adminSubtitle" class="text-xs text-slate-300">Sincronização Supabase / Fallback Local</p>
         </div>
         <button id="btnCloseAdmin" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
           Fechar
@@ -168,7 +168,7 @@
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-semibold text-slate-900 uppercase tracking-wider">Códigos Registados na Nuvem</h3>
+            <h3 class="text-xs font-semibold text-slate-900 uppercase tracking-wider">Códigos Registados</h3>
             <span id="adminCodeCount" class="text-xs text-slate-500 tabular-nums">0 códigos</span>
           </div>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -249,9 +249,7 @@
   <!-- Notificação Toast -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm rounded-xl bg-slate-900 text-white px-4 py-3 text-sm shadow-xl border border-slate-700"></div>
 
-  <!-- ===================================================================== -->
-  <!-- VISTA 1: SÉRIE TEMPORAL INTERROMPIDA (GENÉRICA)                       -->
-  <!-- ===================================================================== -->
+  <!-- VISTA 1: SÉRIE TEMPORAL INTERROMPIDA -->
   <main id="view-ts" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
     <aside class="lg:col-span-4 space-y-5">
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
@@ -399,9 +397,7 @@
     </section>
   </main>
 
-  <!-- ===================================================================== -->
-  <!-- VISTA 1B: BARRAS CATEGÓRICAS (ESTILO SITUAÇÃO PROFISSIONAL)           -->
-  <!-- ===================================================================== -->
+  <!-- VISTA 1B: BARRAS CATEGÓRICAS -->
   <main id="view-cat" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
     <aside class="lg:col-span-4 space-y-5">
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
@@ -535,9 +531,7 @@
     </section>
   </main>
 
-  <!-- ===================================================================== -->
-  <!-- VISTA 2: ANÁLISES ESTATÍSTICAS COMPLETAS                              -->
-  <!-- ===================================================================== -->
+  <!-- VISTA 2: ANÁLISES ESTATÍSTICAS COMPLETAS -->
   <div id="view-stats" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
     <aside class="lg:col-span-5 xl:col-span-4 space-y-5">
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
@@ -680,9 +674,6 @@
 
   <!-- Lógica Principal de Análise Estatística e Gráficos -->
   <script>
-    // =========================================================================
-    // 1. PERFIS RÁPIDOS (GENÉRICO COMO PADRÃO DE ARRANQUE)
-    // =========================================================================
     const PRESETS = {
       generico: {
         titulo: "Variável antes e depois da intervenção",
@@ -808,9 +799,6 @@ C07,Hibrido,75,5,3,4,3,4
 C08,Hibrido,88,8,4,5,4,5`
     };
 
-    // =========================================================================
-    // 2. ESTADO & UTILITÁRIOS
-    // =========================================================================
     let invertColors = false;
     let tsChart = null;
     let catChart = null;
@@ -877,10 +865,8 @@ C08,Hibrido,88,8,4,5,4,5`
       showToast(`Ficheiro ${filename} exportado.`);
     }
 
-    // Expor utilitários para o módulo Firebase
     window.MonoDataUI = { showToast, copyText };
 
-    // Funções estatísticas auxiliares
     function erf(x) {
       const sign = x < 0 ? -1 : 1;
       x = Math.abs(x);
@@ -1621,7 +1607,6 @@ C08,Hibrido,88,8,4,5,4,5`
       runStatsAnalysis();
     }
 
-    // Eventos de navegação e gráficos
     document.querySelectorAll('.app-nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.app-nav-btn').forEach(b => b.className = 'app-nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 hover:bg-white transition');
@@ -1760,187 +1745,147 @@ C08,Hibrido,88,8,4,5,4,5`
     });
   </script>
 
-  <!-- ===================================================================== -->
-  <!-- MÓDULO FIREBASE: AUTENTICAÇÃO & CÓDIGOS DE ACESSO EM TEMPO REAL       -->
-  <!-- ===================================================================== -->
+  <!-- MÓDULO SUPABASE COM FALLBACK LOCAL AUTOMÁTICO -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      getDoc,
-      setDoc,
-      updateDoc,
-      deleteDoc,
-      onSnapshot,
-      collection
-    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    const SUPABASE_URL = "https://qlxtmxucbwjnviqhvnxb.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_g1dAVPp3VpcLPOXf5xC3oA_RjVxOMiR";
+    const LOCAL_FALLBACK_KEY = "monodata_access_codes_fallback_v1";
 
-    // Credenciais do Administrador
-    const ADMIN_CREDENTIALS = Object.freeze({ user: 'sunobernardo@gmail.com', pass: '840525220.$u' });
+    const ADMIN_CREDENTIALS = Object.freeze({ user: "sunobernardo@gmail.com", pass: "840525220.$u" });
+    const ACCESS_DURATIONS = {
+      "2h": { label: "2 horas", ms: 2 * 60 * 60 * 1000, tag: "2HR" },
+      "5h": { label: "5 horas", ms: 5 * 60 * 60 * 1000, tag: "5HR" },
+      "1d": { label: "1 dia", ms: 24 * 60 * 60 * 1000, tag: "1D" },
+      "3d": { label: "3 dias", ms: 3 * 24 * 60 * 60 * 1000, tag: "3D" },
+      "1w": { label: "1 semana", ms: 7 * 24 * 60 * 60 * 1000, tag: "1SEM" },
+      "2w": { label: "2 semanas", ms: 14 * 24 * 60 * 60 * 1000, tag: "2SEM" },
+      "1m": { label: "1 mês", ms: 30 * 24 * 60 * 60 * 1000, tag: "1MES" },
+      "3m": { label: "3 meses", ms: 90 * 24 * 60 * 60 * 1000, tag: "3MES" },
+      "1y": { label: "1 ano", ms: 365 * 24 * 60 * 60 * 1000, tag: "1ANO" },
+      "3y": { label: "3 anos", ms: 3 * 365 * 24 * 60 * 60 * 1000, tag: "3ANO" }
+    };
+
+    let supabase = null;
+    let useLocalFallback = false;
+    let accessCodes = [];
+    let currentSession = null;
+    let sessionTimer = null;
     let adminFailedAttempts = 0;
     let adminLockoutUntil = 0;
 
-    // Durações disponíveis para geração de códigos
-    const ACCESS_DURATIONS = {
-      '2h': { label: '2 horas', ms: 2 * 60 * 60 * 1000, tag: '2HR' },
-      '5h': { label: '5 horas', ms: 5 * 60 * 60 * 1000, tag: '5HR' },
-      '1d': { label: '1 dia', ms: 24 * 60 * 60 * 1000, tag: '1D' },
-      '3d': { label: '3 dias', ms: 3 * 24 * 60 * 60 * 1000, tag: '3D' },
-      '1w': { label: '1 semana', ms: 7 * 24 * 60 * 60 * 1000, tag: '1SEM' },
-      '2w': { label: '2 semanas', ms: 14 * 24 * 60 * 60 * 1000, tag: '2SEM' },
-      '1m': { label: '1 mês', ms: 30 * 24 * 60 * 60 * 1000, tag: '1MES' },
-      '3m': { label: '3 meses', ms: 90 * 24 * 60 * 60 * 1000, tag: '3MES' },
-      '1y': { label: '1 ano', ms: 365 * 24 * 60 * 60 * 1000, tag: '1ANO' },
-      '3y': { label: '3 anos', ms: 3 * 365 * 24 * 60 * 60 * 1000, tag: '3ANO' }
-    };
-
-    // Inicialização Firebase usando as variáveis de ambiente ou configuração padrão
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'monodata-studio';
-    const firebaseConfig = typeof __firebase_config !== 'undefined'
-      ? JSON.parse(__firebase_config)
-      : {
-          apiKey: "SUA_API_KEY",
-          authDomain: "SEU_PROJETO.firebaseapp.com",
-          projectId: "SEU_PROJETO",
-          storageBucket: "SEU_PROJETO.appspot.com",
-          messagingSenderId: "000000000000",
-          appId: "1:000000000000:web:000000000000"
-        };
-
-    let app, db, auth;
-    let currentUser = null;
-    let codesColRef = null;
-    let unsubscribeCodes = null;
-    let accessCodes = [];
-    let currentSession = null; // { role: 'admin' | 'user', code?: string, expiresAt?: number }
-    let sessionTimer = null;
-
-    function uiToast(msg) {
-      if (window.MonoDataUI && window.MonoDataUI.showToast) window.MonoDataUI.showToast(msg);
-    }
-    function uiCopy(txt) {
-      if (window.MonoDataUI && window.MonoDataUI.copyText) window.MonoDataUI.copyText(txt);
-    }
+    const uiToast = (m) => window.MonoDataUI?.showToast?.(m);
+    const uiCopy = (t) => window.MonoDataUI?.copyText?.(t);
 
     function setCloudStatus(ok, text) {
-      const dot = document.getElementById('cloudStatusDot');
-      const label = document.getElementById('cloudStatusText');
-      if (!dot || !label) return;
-      dot.className = ok
-        ? 'w-2 h-2 rounded-full bg-emerald-500'
-        : 'w-2 h-2 rounded-full bg-amber-500';
-      label.textContent = text;
+      const dot = document.getElementById("cloudStatusDot");
+      const label = document.getElementById("cloudStatusText");
+      const sub = document.getElementById("adminSubtitle");
+      if (dot && label) {
+        dot.className = ok ? "w-2 h-2 rounded-full bg-emerald-500" : "w-2 h-2 rounded-full bg-amber-500";
+        label.textContent = text;
+      }
+      if (sub) sub.textContent = text;
+    }
+
+    function readLocalFallback() {
+      try {
+        const raw = localStorage.getItem(LOCAL_FALLBACK_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function writeLocalFallback(list) {
+      try {
+        localStorage.setItem(LOCAL_FALLBACK_KEY, JSON.stringify(list));
+      } catch {}
     }
 
     function randomToken(len = 6) {
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let out = '';
-      for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
-      return out;
+      const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+      return Array.from({ length: len }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
     }
 
     function formatRemaining(ms) {
-      if (ms <= 0) return 'Expirado';
-      const totalSec = Math.floor(ms / 1000);
-      const days = Math.floor(totalSec / 86400);
-      const hrs = Math.floor((totalSec % 86400) / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
-      if (days > 0) return `${days}d ${hrs}h ${mins}m`;
-      return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      if (ms <= 0) return "Expirado";
+      const s = Math.floor(ms / 1000);
+      const d = Math.floor(s / 86400);
+      const h = Math.floor((s % 86400) / 3600);
+      const m = Math.floor((s % 3600) / 60);
+      const sec = s % 60;
+      return d > 0 ? `${d}d ${h}h ${m}m` : `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}:${String(sec).padStart(2, "0")}`;
     }
 
     function showAuthError(msg) {
-      const el = document.getElementById('authError');
-      if (!msg) {
-        el.classList.add('hidden');
-        el.textContent = '';
-        return;
-      }
-      el.textContent = msg;
-      el.classList.remove('hidden');
+      const el = document.getElementById("authError");
+      el.textContent = msg || "";
+      el.classList.toggle("hidden", !msg);
+    }
+
+    function logoutSession(reasonMsg) {
+      currentSession = null;
+      clearInterval(sessionTimer);
+      document.getElementById("adminModal").classList.add("hidden");
+      document.getElementById("adminModal").classList.remove("flex");
+      document.getElementById("authGate").classList.remove("hidden");
+      updateSessionBadge();
+      if (reasonMsg) showAuthError(reasonMsg);
     }
 
     function updateSessionBadge() {
-      const badge = document.getElementById('sessionBadge');
-      const btnAdmin = document.getElementById('btnOpenAdmin');
-      const btnLogout = document.getElementById('btnLogout');
+      const badge = document.getElementById("sessionBadge");
+      const btnAdmin = document.getElementById("btnOpenAdmin");
+      const btnLogout = document.getElementById("btnLogout");
       if (!currentSession) {
-        badge.classList.add('hidden');
-        btnAdmin.classList.add('hidden');
-        btnLogout.classList.add('hidden');
+        badge.classList.add("hidden");
+        btnAdmin.classList.add("hidden");
+        btnLogout.classList.add("hidden");
         return;
       }
-      btnLogout.classList.remove('hidden');
-      badge.classList.remove('hidden');
-      if (currentSession.role === 'admin') {
-        badge.textContent = 'Admin ativo (Nuvem)';
-        btnAdmin.classList.remove('hidden');
+      btnLogout.classList.remove("hidden");
+      badge.classList.remove("hidden");
+      if (currentSession.role === "admin") {
+        badge.textContent = useLocalFallback ? "Admin (Fallback Local)" : "Admin ativo (Supabase)";
+        btnAdmin.classList.remove("hidden");
       } else {
-        btnAdmin.classList.add('hidden');
+        btnAdmin.classList.add("hidden");
         const rem = currentSession.expiresAt - Date.now();
-        if (rem <= 0) {
-          logoutSession('O teu código de acesso expirou.');
-          return;
-        }
+        if (rem <= 0) return logoutSession("O teu código de acesso expirou.");
         badge.textContent = `Expira em ${formatRemaining(rem)}`;
       }
     }
 
     function startSession(session) {
       currentSession = session;
-      document.getElementById('authGate').classList.add('hidden');
-      showAuthError('');
+      document.getElementById("authGate").classList.add("hidden");
+      showAuthError("");
       updateSessionBadge();
       clearInterval(sessionTimer);
       sessionTimer = setInterval(() => {
         updateSessionBadge();
-        if (!document.getElementById('adminModal').classList.contains('hidden')) {
-          renderAdminCodes();
-        }
+        if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminCodes();
       }, 1000);
     }
 
-    function logoutSession(reasonMsg) {
-      currentSession = null;
-      clearInterval(sessionTimer);
-      document.getElementById('adminModal').classList.add('hidden');
-      document.getElementById('adminModal').classList.remove('flex');
-      document.getElementById('authGate').classList.remove('hidden');
-      updateSessionBadge();
-      if (reasonMsg) showAuthError(reasonMsg);
-    }
-
     function renderAdminCodes() {
-      const tbody = document.getElementById('adminCodesTable');
-      const countEl = document.getElementById('adminCodeCount');
-      countEl.textContent = `${accessCodes.length} código${accessCodes.length === 1 ? '' : 's'}`;
+      const tbody = document.getElementById("adminCodesTable");
+      document.getElementById("adminCodeCount").textContent = `${accessCodes.length} código${accessCodes.length === 1 ? "" : "s"}`;
       if (!accessCodes.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">Ainda não existem códigos registados na nuvem.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">Ainda não existem códigos registados.</td></tr>';
         return;
       }
       const now = Date.now();
-      tbody.innerHTML = accessCodes.map(c => {
-        const expired = c.revoked || (c.expiresAt && c.expiresAt <= now);
-        const statusText = c.revoked
-          ? 'Revogado'
-          : !c.activatedAt
-            ? 'Por ativar'
-            : expired
-              ? 'Expirado'
-              : `Ativo (${formatRemaining(c.expiresAt - now)})`;
-        const statusCls = expired
-          ? 'bg-red-50 text-red-700 border-red-200'
-          : c.activatedAt
-            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-            : 'bg-amber-50 text-amber-800 border-amber-200';
+      tbody.innerHTML = accessCodes.map((c) => {
+        const expired = c.revoked || (c.expires_at && c.expires_at <= now);
+        const statusText = c.revoked ? "Revogado" : !c.activated_at ? "Por ativar" : expired ? "Expirado" : `Ativo (${formatRemaining(c.expires_at - now)})`;
+        const statusCls = expired ? "bg-red-50 text-red-700 border-red-200" : c.activated_at ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-amber-50 text-amber-800 border-amber-200";
         return `
           <tr>
             <td class="py-2.5 px-3 font-mono font-semibold text-slate-900">${c.code}</td>
-            <td class="py-2.5 px-3">${c.durationLabel}</td>
-            <td class="py-2.5 px-3 text-slate-600">${c.note || '—'}</td>
+            <td class="py-2.5 px-3">${c.duration_label}</td>
+            <td class="py-2.5 px-3 text-slate-600">${c.note || "—"}</td>
             <td class="py-2.5 px-3"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium border ${statusCls} tabular-nums">${statusText}</span></td>
             <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
               <button type="button" data-copy-code="${c.code}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Copiar</button>
@@ -1948,248 +1893,237 @@ C08,Hibrido,88,8,4,5,4,5`
               <button type="button" data-del-code="${c.code}" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-medium">Apagar</button>
             </td>
           </tr>`;
-      }).join('');
+      }).join("");
     }
 
-    function startRealtimeCodesListener() {
-      if (!currentUser || !codesColRef || unsubscribeCodes) return;
-      unsubscribeCodes = onSnapshot(
-        codesColRef,
-        (snapshot) => {
-          const list = [];
-          snapshot.forEach((docSnap) => {
-            list.push({ id: docSnap.id, ...docSnap.data() });
-          });
-          // Ordena em memória por data de criação (mais recente primeiro)
-          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-          accessCodes = list;
-          if (!document.getElementById('adminModal').classList.contains('hidden')) {
-            renderAdminCodes();
-          }
-          // Verifica se o código do utilizador atual foi revogado em tempo real
-          if (currentSession && currentSession.role === 'user' && currentSession.code) {
-            const entry = accessCodes.find(c => c.code === currentSession.code);
-            if (!entry || entry.revoked) {
-              logoutSession('Este código foi revogado ou removido pelo administrador.');
+    async function loadCodes() {
+      if (supabase && !useLocalFallback) {
+        try {
+          const { data, error } = await supabase
+            .from("access_codes")
+            .select("*")
+            .order("created_at", { ascending: false });
+          if (!error) {
+            accessCodes = data || [];
+            writeLocalFallback(accessCodes);
+            setCloudStatus(true, "Supabase ligado (tempo real)");
+            if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminCodes();
+            if (currentSession?.role === "user" && currentSession.code) {
+              const entry = accessCodes.find((c) => c.code === currentSession.code);
+              if (!entry || entry.revoked) logoutSession("Este código foi revogado ou removido.");
             }
+            return;
           }
-        },
-        (err) => {
-          console.error('Erro no listener Firestore:', err);
-          setCloudStatus(false, 'Erro de sincronização na nuvem');
-        }
-      );
+        } catch {}
+      }
+
+      useLocalFallback = true;
+      accessCodes = readLocalFallback().sort((a, b) => (b.created_at || 0) - (a.created_at || 0));
+      setCloudStatus(false, "Modo fallback local / demonstração ativo");
+      if (!document.getElementById("adminModal").classList.contains("hidden")) renderAdminCodes();
     }
 
-    async function initFirebase() {
+    async function initAuthBackend() {
       try {
-        app = initializeApp(firebaseConfig);
-        db = getFirestore(app);
-        auth = getAuth(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
+        const mod = await import("https://esm.sh/@supabase/supabase-js@2");
+        supabase = mod.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
+        await loadCodes();
+        if (!useLocalFallback && supabase) {
+          supabase
+            .channel("access_codes_changes")
+            .on("postgres_changes", { event: "*", schema: "public", table: "access_codes" }, () => loadCodes())
+            .subscribe();
         }
-        currentUser = auth.currentUser;
-        codesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'access_codes');
-        setCloudStatus(true, 'Sincronização em tempo real ativa');
-        startRealtimeCodesListener();
-      } catch (err) {
-        console.error('Erro ao inicializar Firebase:', err);
-        setCloudStatus(false, 'Sem ligação à nuvem (verifica a config Firebase)');
+      } catch {
+        useLocalFallback = true;
+        await loadCodes();
       }
     }
 
-    function bindAuthUI() {
-      const tabUser = document.getElementById('authTabUser');
-      const tabAdmin = document.getElementById('authTabAdmin');
-      const userForm = document.getElementById('authUserForm');
-      const adminForm = document.getElementById('authAdminForm');
+    const tabUser = document.getElementById("authTabUser");
+    const tabAdmin = document.getElementById("authTabAdmin");
+    const userForm = document.getElementById("authUserForm");
+    const adminForm = document.getElementById("authAdminForm");
 
-      tabUser.addEventListener('click', () => {
-        tabUser.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
-        tabAdmin.className = 'py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
-        userForm.classList.remove('hidden');
-        adminForm.classList.add('hidden');
-        showAuthError('');
-      });
+    tabUser.addEventListener("click", () => {
+      tabUser.className = "py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition";
+      tabAdmin.className = "py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition";
+      userForm.classList.remove("hidden");
+      adminForm.classList.add("hidden");
+      showAuthError("");
+    });
 
-      tabAdmin.addEventListener('click', () => {
-        tabAdmin.className = 'py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
-        tabUser.className = 'py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition';
-        adminForm.classList.remove('hidden');
-        userForm.classList.add('hidden');
-        showAuthError('');
-      });
+    tabAdmin.addEventListener("click", () => {
+      tabAdmin.className = "py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition";
+      tabUser.className = "py-2 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition";
+      adminForm.classList.remove("hidden");
+      userForm.classList.add("hidden");
+      showAuthError("");
+    });
 
-      // Login de Administrador com proteção contra tentativas falhadas
-      adminForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const now = Date.now();
-        if (now < adminLockoutUntil) {
-          const secs = Math.ceil((adminLockoutUntil - now) / 1000);
-          showAuthError(`Acesso de administrador bloqueado temporariamente. Tenta novamente em ${secs}s.`);
-          return;
-        }
-        const u = document.getElementById('authAdminUser').value.trim().toLowerCase();
-        const p = document.getElementById('authAdminPass').value;
-        document.getElementById('authAdminPass').value = '';
-
-        if (u === ADMIN_CREDENTIALS.user.toLowerCase() && p === ADMIN_CREDENTIALS.pass) {
+    adminForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const now = Date.now();
+      if (now < adminLockoutUntil) {
+        return showAuthError(`Aguarda ${Math.ceil((adminLockoutUntil - now) / 1000)}s.`);
+      }
+      const u = document.getElementById("authAdminUser").value.trim().toLowerCase();
+      const p = document.getElementById("authAdminPass").value;
+      document.getElementById("authAdminPass").value = "";
+      if (u === ADMIN_CREDENTIALS.user.toLowerCase() && p === ADMIN_CREDENTIALS.pass) {
+        adminFailedAttempts = 0;
+        startSession({ role: "admin" });
+        await loadCodes();
+        uiToast("Sessão de administrador iniciada.");
+      } else {
+        adminFailedAttempts++;
+        if (adminFailedAttempts >= 5) {
+          adminLockoutUntil = Date.now() + 5 * 60 * 1000;
           adminFailedAttempts = 0;
-          adminLockoutUntil = 0;
-          startSession({ role: 'admin' });
-          startRealtimeCodesListener();
-          uiToast('Sessão de administrador iniciada.');
+          showAuthError("Bloqueado por 5 minutos.");
         } else {
-          adminFailedAttempts++;
-          if (adminFailedAttempts >= 5) {
-            adminLockoutUntil = Date.now() + 5 * 60 * 1000;
-            adminFailedAttempts = 0;
-            showAuthError('Demasiadas tentativas falhadas. Acesso bloqueado por 5 minutos.');
-          } else {
-            showAuthError(`Credenciais inválidas. Tentativa ${adminFailedAttempts} de 5.`);
-          }
+          showAuthError(`Credenciais inválidas (${adminFailedAttempts}/5).`);
         }
-      });
+      }
+    });
 
-      // Validação e ativação de código do utilizador no Firestore
-      userForm.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const raw = document.getElementById('authCodeInput').value.trim().toUpperCase();
-        if (!raw) {
-          showAuthError('Insere um código de acesso válido.');
-          return;
-        }
-        if (!currentUser || !db) {
-          showAuthError('A ligação à base de dados na nuvem ainda não está pronta.');
-          return;
-        }
-        const btn = document.getElementById('authUserSubmit');
-        btn.disabled = true;
-        btn.textContent = 'A validar na nuvem...';
-        try {
-          const codeRef = doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', raw);
-          const snap = await getDoc(codeRef);
-          if (!snap.exists()) {
-            showAuthError('Código não encontrado. Pede um código válido ao administrador.');
-            return;
-          }
-          const entry = snap.data();
-          if (entry.revoked) {
-            showAuthError('Este código foi revogado pelo administrador.');
-            return;
-          }
-          const now = Date.now();
-          let expiresAt = entry.expiresAt;
-          if (!entry.activatedAt) {
-            expiresAt = now + Number(entry.durationMs);
-            await updateDoc(codeRef, {
-              activatedAt: now,
-              expiresAt: expiresAt
-            });
-          }
-          if (expiresAt <= now) {
-            showAuthError('Este código de acesso já expirou.');
-            return;
-          }
-          startSession({ role: 'user', code: entry.code, expiresAt });
-          uiToast(`Acesso autorizado (${entry.durationLabel}).`);
-        } catch (err) {
-          console.error('Erro ao validar código:', err);
-          showAuthError('Não foi possível validar o código agora. Verifica a ligação à internet.');
-        } finally {
-          btn.disabled = false;
-          btn.textContent = 'Entrar na Plataforma';
-        }
-      });
-
-      document.getElementById('btnOpenAdmin').addEventListener('click', () => {
-        renderAdminCodes();
-        document.getElementById('adminModal').classList.remove('hidden');
-        document.getElementById('adminModal').classList.add('flex');
-      });
-
-      document.getElementById('btnCloseAdmin').addEventListener('click', () => {
-        document.getElementById('adminModal').classList.add('hidden');
-        document.getElementById('adminModal').classList.remove('flex');
-      });
-
-      document.getElementById('btnLogout').addEventListener('click', () => logoutSession(''));
-
-      // Gerar novo código no Firestore
-      document.getElementById('btnGenerateCode').addEventListener('click', async () => {
-        if (!currentUser || !db) {
-          uiToast('Sem ligação à base de dados na nuvem.');
-          return;
-        }
-        const btn = document.getElementById('btnGenerateCode');
-        const key = document.getElementById('adminDuration').value;
-        const dur = ACCESS_DURATIONS[key];
-        const note = document.getElementById('adminNote').value.trim();
-        const code = `MDS-${dur.tag}-${randomToken(6)}`;
-        btn.disabled = true;
-        try {
-          const codeRef = doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', code);
-          await setDoc(codeRef, {
-            code,
-            durationKey: key,
-            durationLabel: dur.label,
-            durationMs: dur.ms,
-            note,
-            createdAt: Date.now(),
-            activatedAt: null,
-            expiresAt: null,
-            revoked: false
-          });
-          document.getElementById('adminNote').value = '';
-          uiCopy(code);
-          uiToast(`Código ${code} guardado na nuvem (${dur.label}).`);
-        } catch (err) {
-          console.error('Erro ao gerar código:', err);
-          uiToast('Erro ao guardar código na nuvem.');
-        } finally {
-          btn.disabled = false;
-        }
-      });
-
-      // Ações da tabela Admin (Copiar, Revogar, Apagar)
-      document.getElementById('adminCodesTable').addEventListener('click', async (e) => {
-        const copyCode = e.target.dataset.copyCode;
-        if (copyCode) {
-          uiCopy(copyCode);
-          return;
-        }
-        const revokeCode = e.target.dataset.revokeCode;
-        if (revokeCode && currentUser && db) {
+    userForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = document.getElementById("authCodeInput").value.trim().toUpperCase();
+      if (!code) return showAuthError("Insere um código de acesso válido.");
+      const btn = document.getElementById("authUserSubmit");
+      btn.disabled = true;
+      btn.textContent = "A validar...";
+      try {
+        let entry = null;
+        if (supabase && !useLocalFallback) {
           try {
-            const codeRef = doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', revokeCode);
-            await updateDoc(codeRef, { revoked: true });
-            uiToast('Código revogado na nuvem.');
-          } catch (err) {
-            console.error('Erro ao revogar:', err);
-            uiToast('Erro ao revogar código.');
-          }
-          return;
+            const { data, error } = await supabase.from("access_codes").select("*").eq("code", code).maybeSingle();
+            if (!error && data) entry = data;
+          } catch {}
         }
-        const delCode = e.target.dataset.delCode;
-        if (delCode && currentUser && db) {
-          try {
-            const codeRef = doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', delCode);
-            await deleteDoc(codeRef);
-            uiToast('Código removido da nuvem.');
-          } catch (err) {
-            console.error('Erro ao apagar:', err);
-            uiToast('Erro ao remover código.');
-          }
+        if (!entry) {
+          const localList = readLocalFallback();
+          entry = localList.find((c) => c.code === code) || null;
         }
-      });
-    }
+        if (!entry) return showAuthError("Código não encontrado.");
+        if (entry.revoked) return showAuthError("Este código foi revogado.");
 
-    bindAuthUI();
-    initFirebase();
+        const now = Date.now();
+        let expiresAt = entry.expires_at;
+        if (!entry.activated_at) {
+          expiresAt = now + Number(entry.duration_ms);
+          entry.activated_at = now;
+          entry.expires_at = expiresAt;
+          if (supabase && !useLocalFallback) {
+            try {
+              await supabase.from("access_codes").update({ activated_at: now, expires_at: expiresAt }).eq("code", code);
+            } catch {}
+          }
+          const localList = readLocalFallback().map((c) => c.code === code ? entry : c);
+          writeLocalFallback(localList);
+        }
+        if (expiresAt <= now) return showAuthError("Este código já expirou.");
+        startSession({ role: "user", code: entry.code, expiresAt });
+        uiToast(`Acesso autorizado (${entry.duration_label}).`);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Entrar na Plataforma";
+      }
+    });
+
+    document.getElementById("btnOpenAdmin").addEventListener("click", async () => {
+      await loadCodes();
+      renderAdminCodes();
+      document.getElementById("adminModal").classList.remove("hidden");
+      document.getElementById("adminModal").classList.add("flex");
+    });
+    document.getElementById("btnCloseAdmin").addEventListener("click", () => {
+      document.getElementById("adminModal").classList.add("hidden");
+      document.getElementById("adminModal").classList.remove("flex");
+    });
+    document.getElementById("btnLogout").addEventListener("click", () => logoutSession(""));
+
+    document.getElementById("btnGenerateCode").addEventListener("click", async () => {
+      const key = document.getElementById("adminDuration").value;
+      const dur = ACCESS_DURATIONS[key];
+      const note = document.getElementById("adminNote").value.trim();
+      const code = `MDS-${dur.tag}-${randomToken(6)}`;
+      const record = {
+        code,
+        duration_key: key,
+        duration_label: dur.label,
+        duration_ms: dur.ms,
+        note,
+        created_at: Date.now(),
+        activated_at: null,
+        expires_at: null,
+        revoked: false
+      };
+
+      let savedRemote = false;
+      if (supabase && !useLocalFallback) {
+        try {
+          const { error } = await supabase.from("access_codes").insert(record);
+          savedRemote = !error;
+        } catch {}
+      }
+      if (!savedRemote) {
+        const localList = readLocalFallback();
+        localList.unshift(record);
+        writeLocalFallback(localList);
+        useLocalFallback = true;
+      }
+
+      document.getElementById("adminNote").value = "";
+      uiCopy(code);
+      await loadCodes();
+      uiToast(`Código ${code} criado (${dur.label}).`);
+    });
+
+    document.getElementById("adminCodesTable").addEventListener("click", async (e) => {
+      const copyCode = e.target.dataset.copyCode;
+      if (copyCode) return uiCopy(copyCode);
+
+      const revokeCode = e.target.dataset.revokeCode;
+      if (revokeCode) {
+        let ok = false;
+        if (supabase && !useLocalFallback) {
+          try {
+            const { error } = await supabase.from("access_codes").update({ revoked: true }).eq("code", revokeCode);
+            ok = !error;
+          } catch {}
+        }
+        if (!ok) {
+          const list = readLocalFallback().map((c) => c.code === revokeCode ? { ...c, revoked: true } : c);
+          writeLocalFallback(list);
+          useLocalFallback = true;
+        }
+        await loadCodes();
+        uiToast("Código revogado.");
+        return;
+      }
+
+      const delCode = e.target.dataset.delCode;
+      if (delCode) {
+        let ok = false;
+        if (supabase && !useLocalFallback) {
+          try {
+            const { error } = await supabase.from("access_codes").delete().eq("code", delCode);
+            ok = !error;
+          } catch {}
+        }
+        if (!ok) {
+          const list = readLocalFallback().filter((c) => c.code !== delCode);
+          writeLocalFallback(list);
+          useLocalFallback = true;
+        }
+        await loadCodes();
+        uiToast("Código removido.");
+      }
+    });
+
+    initAuthBackend();
   </script>
 </body>
 </html>
