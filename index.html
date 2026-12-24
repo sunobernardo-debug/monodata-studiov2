@@ -4,8 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MonoData Studio — Análise Estatística &amp; Discussão de Monografia</title>
+  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <!-- Fontes Académicas (Inter & Newsreader) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
@@ -67,11 +70,17 @@
         </div>
         <div>
           <h2 class="academic-title text-xl font-semibold leading-tight">MonoData Studio</h2>
-          <p class="text-xs text-slate-300">Acesso protegido por credencial ou código</p>
+          <p class="text-xs text-slate-300">Acesso protegido e sincronizado na nuvem</p>
         </div>
       </div>
 
       <div class="p-6 space-y-4">
+        <!-- Indicador de estado da ligação à nuvem -->
+        <div id="cloudStatusBadge" class="flex items-center justify-center gap-2 rounded-lg bg-slate-100 px-3 py-1.5 text-[11px] font-medium text-slate-600">
+          <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse" id="cloudStatusDot"></span>
+          <span id="cloudStatusText">A ligar ao servidor de credenciais...</span>
+        </div>
+
         <div class="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
           <button type="button" id="authTabUser" class="py-2 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
             Código de Acesso
@@ -89,10 +98,10 @@
             <label for="authCodeInput" class="block text-xs font-medium text-slate-700 mb-1">Insere o teu código de acesso</label>
             <input id="authCodeInput" type="text" placeholder="Ex.: MDS-2HR-XXXX" autocomplete="off" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-mono uppercase focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           </div>
-          <button type="submit" class="w-full py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white text-sm font-semibold transition shadow-sm">
+          <button id="authUserSubmit" type="submit" class="w-full py-2.5 rounded-xl bg-indigo-900 hover:bg-indigo-800 text-white text-sm font-semibold transition shadow-sm disabled:opacity-60">
             Entrar na Plataforma
           </button>
-          <p class="text-[11px] text-slate-500 text-center">O acesso expira automaticamente no fim do tempo atribuído ao código.</p>
+          <p class="text-[11px] text-slate-500 text-center">Válido em qualquer dispositivo e navegador. Expira automaticamente no fim do tempo atribuído.</p>
         </form>
 
         <!-- Formulário Admin -->
@@ -118,8 +127,8 @@
     <div class="w-full max-w-3xl max-h-[90vh] flex flex-col rounded-2xl bg-white border border-slate-200 shadow-2xl overflow-hidden">
       <div class="bg-slate-900 text-white px-5 py-4 flex items-center justify-between gap-3">
         <div>
-          <h2 class="academic-title text-lg font-semibold">Painel de Administração — Códigos de Acesso</h2>
-          <p class="text-xs text-slate-300">Gera códigos temporários e controla a validade dos utilizadores</p>
+          <h2 class="academic-title text-lg font-semibold">Painel de Administração — Códigos na Nuvem</h2>
+          <p class="text-xs text-slate-300">Sincronização em tempo real entre todos os dispositivos e navegadores</p>
         </div>
         <button id="btnCloseAdmin" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-medium transition">
           Fechar
@@ -150,7 +159,7 @@
               <input id="adminNote" type="text" placeholder="Ex.: Turma A / João" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm" />
             </div>
             <div class="sm:col-span-3">
-              <button id="btnGenerateCode" type="button" class="w-full py-2 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-sm font-semibold transition">
+              <button id="btnGenerateCode" type="button" class="w-full py-2 rounded-lg bg-indigo-900 hover:bg-indigo-800 text-white text-sm font-semibold transition disabled:opacity-60">
                 + Gerar Código
               </button>
             </div>
@@ -159,7 +168,7 @@
 
         <div class="space-y-2">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-semibold text-slate-900 uppercase tracking-wider">Códigos Gerados</h3>
+            <h3 class="text-xs font-semibold text-slate-900 uppercase tracking-wider">Códigos Registados na Nuvem</h3>
             <span id="adminCodeCount" class="text-xs text-slate-500 tabular-nums">0 códigos</span>
           </div>
           <div class="overflow-x-auto border border-slate-200 rounded-xl">
@@ -244,7 +253,6 @@
   <!-- VISTA 1: SÉRIE TEMPORAL INTERROMPIDA (GENÉRICA)                       -->
   <!-- ===================================================================== -->
   <main id="view-ts" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
-    <!-- Painel Lateral de Controlos -->
     <aside class="lg:col-span-4 space-y-5">
       <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 sm:p-5 space-y-4">
         <div class="flex items-center justify-between gap-2">
@@ -345,7 +353,6 @@
       </section>
     </aside>
 
-    <!-- Área de Gráfico e Resultados -->
     <section class="lg:col-span-8 space-y-5">
       <div class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
         <div class="text-xs text-slate-600">
@@ -393,7 +400,7 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- VISTA 1B: BARRAS CATEGÓRICAS (ESTILO SITUAÇÃO PROFISSIONAL)          -->
+  <!-- VISTA 1B: BARRAS CATEGÓRICAS (ESTILO SITUAÇÃO PROFISSIONAL)           -->
   <!-- ===================================================================== -->
   <main id="view-cat" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
     <aside class="lg:col-span-4 space-y-5">
@@ -671,6 +678,7 @@
     </main>
   </div>
 
+  <!-- Lógica Principal de Análise Estatística e Gráficos -->
   <script>
     // =========================================================================
     // 1. PERFIS RÁPIDOS (GENÉRICO COMO PADRÃO DE ARRANQUE)
@@ -869,6 +877,9 @@ C08,Hibrido,88,8,4,5,4,5`
       showToast(`Ficheiro ${filename} exportado.`);
     }
 
+    // Expor utilitários para o módulo Firebase
+    window.MonoDataUI = { showToast, copyText };
+
     // Funções estatísticas auxiliares
     function erf(x) {
       const sign = x < 0 ? -1 : 1;
@@ -884,14 +895,12 @@ C08,Hibrido,88,8,4,5,4,5`
 
     function tPValue(t, df) {
       if (!Number.isFinite(t) || !Number.isFinite(df) || df <= 0) return NaN;
-      // Aproximação normal com correção simples para gl pequenos
       const z = Math.abs(t) * Math.sqrt(Math.max(1e-6, df - 0.5) / (df + 0.5));
       return Math.max(0, Math.min(1, 2 * (1 - normCdf(z))));
     }
 
     function fPValue(F, df1, df2) {
       if (!Number.isFinite(F) || F <= 0 || df1 <= 0 || df2 <= 0) return 1;
-      // Aproximação de Wilson-Hilferty
       const z = ((1 - 2 / (9 * df2)) * Math.pow(F, 1 / 3) - (1 - 2 / (9 * df1))) /
         Math.sqrt(2 / (9 * df1) + (2 / (9 * df2)) * Math.pow(F, 2 / 3));
       return Math.max(0, Math.min(1, 1 - normCdf(z)));
@@ -1001,7 +1010,6 @@ C08,Hibrido,88,8,4,5,4,5`
           for (let j = 0; j < 3; j++) XtX[i][j] += r[i] * r[j];
         }
       });
-      // Eliminação gaussiana 3x3
       const M = XtX.map((row, i) => [...row, XtY[i]]);
       for (let i = 0; i < 3; i++) {
         let pivot = M[i][i];
@@ -1254,9 +1262,6 @@ C08,Hibrido,88,8,4,5,4,5`
       showToast('PNG de alta resolução exportado.');
     }
 
-    // =========================================================================
-    // 4B. MÓDULO BARRAS CATEGÓRICAS (criarConfigBarrasCategoricas)
-    // =========================================================================
     function criarConfigBarrasCategoricas(itens, opcoes = {}) {
       const useComma = opcoes.virgulaDecimal ?? true;
       const decimais = opcoes.decimais ?? 2;
@@ -1461,7 +1466,6 @@ C08,Hibrido,88,8,4,5,4,5`
       const varPaired = document.getElementById('varPaired').value;
       const varPred2 = document.getElementById('varPred2').value;
       const welch = document.getElementById('welchToggle').checked;
-      const alpha = Number(document.getElementById('alphaLevel').value);
 
       const y = state.rows.map(r => Number(r[varNum])).filter(Number.isFinite);
       const dY = descriptive(y);
@@ -1476,7 +1480,6 @@ C08,Hibrido,88,8,4,5,4,5`
       const indRes = groups.length === 2 ? welchT(groups[0][1], groups[1][1]) : null;
       const uVal = groups.length === 2 ? mannWhitneyU(groups[0][1], groups[1][1]) : NaN;
 
-      // ANOVA + Bonferroni
       let anova = null;
       const bonfPairs = [];
       if (groups.length >= 3) {
@@ -1498,13 +1501,11 @@ C08,Hibrido,88,8,4,5,4,5`
       document.getElementById('bonferroniBox').classList.toggle('hidden', !bonfPairs.length);
       document.getElementById('bonferroniList').innerHTML = bonfPairs.map(p => `<div>${p}</div>`).join('');
 
-      // Emparelhado
       const x1 = state.rows.map(r => Number(r[varPaired]));
       const diffs = y.map((v, i) => v - x1[i]).filter(Number.isFinite);
       const dDiff = descriptive(diffs);
       const pairedT = (varNum !== varPaired && dDiff && dDiff.n >= 2) ? { t: dDiff.mean / (dDiff.se || 1), df: dDiff.n - 1, p: tPValue(dDiff.mean / (dDiff.se || 1), dDiff.n - 1) } : null;
 
-      // Pearson & Spearman
       const pairs = y.map((v, i) => [v, x1[i]]).filter(p => p.every(Number.isFinite));
       let corr = null;
       if (pairs.length >= 3 && varNum !== varPaired) {
@@ -1522,15 +1523,12 @@ C08,Hibrido,88,8,4,5,4,5`
         corr = { r, p: tPValue(r * Math.sqrt((n - 2) / Math.max(1e-9, 1 - r * r)), n - 2), rho, slope, intercept: my - slope * mx };
       }
 
-      // Regressão Múltipla
       const x2 = state.rows.map(r => Number(r[varPred2]));
       const regM = multipleRegression(y, x1, x2);
 
-      // Qui-quadrado / Fisher
       const catCols = state.headers.filter(h => !state.numericCols.includes(h));
       const chiRes = catCols.length >= 2 ? chiSquare2x2(state.rows, catCols[0], catCols[1]) : null;
 
-      // Alfa de Cronbach
       const cronCols = [...document.querySelectorAll('.cron-cb:checked')].map(el => el.value);
       let cron = null;
       if (cronCols.length >= 2) {
@@ -1623,9 +1621,7 @@ C08,Hibrido,88,8,4,5,4,5`
       runStatsAnalysis();
     }
 
-    // =========================================================================
-    // 6. EVENTOS
-    // =========================================================================
+    // Eventos de navegação e gráficos
     document.querySelectorAll('.app-nav-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.app-nav-btn').forEach(b => b.className = 'app-nav-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-700 hover:bg-white transition');
@@ -1761,15 +1757,32 @@ C08,Hibrido,88,8,4,5,4,5`
       renderCategoryTable();
       renderCategoricalChart();
       loadSample('independent');
-      initAuthSystem();
     });
+  </script>
 
-    // =========================================================================
-    // 7. SISTEMA DE LOGIN & CÓDIGOS DE ACESSO COM EXPIRAÇÃO (IN-MEMORY)
-    // =========================================================================
+  <!-- ===================================================================== -->
+  <!-- MÓDULO FIREBASE: AUTENTICAÇÃO & CÓDIGOS DE ACESSO EM TEMPO REAL       -->
+  <!-- ===================================================================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Credenciais do Administrador
     const ADMIN_CREDENTIALS = Object.freeze({ user: 'sunobernardo@gmail.com', pass: '840525220.$u' });
     let adminFailedAttempts = 0;
     let adminLockoutUntil = 0;
+
+    // Durações disponíveis para geração de códigos
     const ACCESS_DURATIONS = {
       '2h': { label: '2 horas', ms: 2 * 60 * 60 * 1000, tag: '2HR' },
       '5h': { label: '5 horas', ms: 5 * 60 * 60 * 1000, tag: '5HR' },
@@ -1783,9 +1796,43 @@ C08,Hibrido,88,8,4,5,4,5`
       '3y': { label: '3 anos', ms: 3 * 365 * 24 * 60 * 60 * 1000, tag: '3ANO' }
     };
 
+    // Inicialização Firebase usando as variáveis de ambiente ou configuração padrão
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'monodata-studio';
+    const firebaseConfig = typeof __firebase_config !== 'undefined'
+      ? JSON.parse(__firebase_config)
+      : {
+          apiKey: "SUA_API_KEY",
+          authDomain: "SEU_PROJETO.firebaseapp.com",
+          projectId: "SEU_PROJETO",
+          storageBucket: "SEU_PROJETO.appspot.com",
+          messagingSenderId: "000000000000",
+          appId: "1:000000000000:web:000000000000"
+        };
+
+    let app, db, auth;
+    let currentUser = null;
+    let codesColRef = null;
+    let unsubscribeCodes = null;
     let accessCodes = [];
     let currentSession = null; // { role: 'admin' | 'user', code?: string, expiresAt?: number }
     let sessionTimer = null;
+
+    function uiToast(msg) {
+      if (window.MonoDataUI && window.MonoDataUI.showToast) window.MonoDataUI.showToast(msg);
+    }
+    function uiCopy(txt) {
+      if (window.MonoDataUI && window.MonoDataUI.copyText) window.MonoDataUI.copyText(txt);
+    }
+
+    function setCloudStatus(ok, text) {
+      const dot = document.getElementById('cloudStatusDot');
+      const label = document.getElementById('cloudStatusText');
+      if (!dot || !label) return;
+      dot.className = ok
+        ? 'w-2 h-2 rounded-full bg-emerald-500'
+        : 'w-2 h-2 rounded-full bg-amber-500';
+      label.textContent = text;
+    }
 
     function randomToken(len = 6) {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -1829,7 +1876,7 @@ C08,Hibrido,88,8,4,5,4,5`
       btnLogout.classList.remove('hidden');
       badge.classList.remove('hidden');
       if (currentSession.role === 'admin') {
-        badge.textContent = 'Admin ativo';
+        badge.textContent = 'Admin ativo (Nuvem)';
         btnAdmin.classList.remove('hidden');
       } else {
         btnAdmin.classList.add('hidden');
@@ -1871,11 +1918,11 @@ C08,Hibrido,88,8,4,5,4,5`
       const countEl = document.getElementById('adminCodeCount');
       countEl.textContent = `${accessCodes.length} código${accessCodes.length === 1 ? '' : 's'}`;
       if (!accessCodes.length) {
-        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">Ainda não geraste nenhum código nesta sessão.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-500">Ainda não existem códigos registados na nuvem.</td></tr>';
         return;
       }
       const now = Date.now();
-      tbody.innerHTML = accessCodes.map((c, idx) => {
+      tbody.innerHTML = accessCodes.map(c => {
         const expired = c.revoked || (c.expiresAt && c.expiresAt <= now);
         const statusText = c.revoked
           ? 'Revogado'
@@ -1884,7 +1931,11 @@ C08,Hibrido,88,8,4,5,4,5`
             : expired
               ? 'Expirado'
               : `Ativo (${formatRemaining(c.expiresAt - now)})`;
-        const statusCls = expired ? 'bg-red-50 text-red-700 border-red-200' : c.activatedAt ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200';
+        const statusCls = expired
+          ? 'bg-red-50 text-red-700 border-red-200'
+          : c.activatedAt
+            ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+            : 'bg-amber-50 text-amber-800 border-amber-200';
         return `
           <tr>
             <td class="py-2.5 px-3 font-mono font-semibold text-slate-900">${c.code}</td>
@@ -1893,14 +1944,65 @@ C08,Hibrido,88,8,4,5,4,5`
             <td class="py-2.5 px-3"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-medium border ${statusCls} tabular-nums">${statusText}</span></td>
             <td class="py-2.5 px-3 text-right space-x-1 whitespace-nowrap">
               <button type="button" data-copy-code="${c.code}" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium">Copiar</button>
-              <button type="button" data-revoke-idx="${idx}" class="px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium">Revogar</button>
-              <button type="button" data-del-idx="${idx}" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-medium">Apagar</button>
+              <button type="button" data-revoke-code="${c.code}" class="px-2 py-1 rounded bg-amber-50 hover:bg-amber-100 text-amber-800 font-medium">Revogar</button>
+              <button type="button" data-del-code="${c.code}" class="px-2 py-1 rounded bg-red-50 hover:bg-red-100 text-red-700 font-medium">Apagar</button>
             </td>
           </tr>`;
       }).join('');
     }
 
-    function initAuthSystem() {
+    function startRealtimeCodesListener() {
+      if (!currentUser || !codesColRef || unsubscribeCodes) return;
+      unsubscribeCodes = onSnapshot(
+        codesColRef,
+        (snapshot) => {
+          const list = [];
+          snapshot.forEach((docSnap) => {
+            list.push({ id: docSnap.id, ...docSnap.data() });
+          });
+          // Ordena em memória por data de criação (mais recente primeiro)
+          list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          accessCodes = list;
+          if (!document.getElementById('adminModal').classList.contains('hidden')) {
+            renderAdminCodes();
+          }
+          // Verifica se o código do utilizador atual foi revogado em tempo real
+          if (currentSession && currentSession.role === 'user' && currentSession.code) {
+            const entry = accessCodes.find(c => c.code === currentSession.code);
+            if (!entry || entry.revoked) {
+              logoutSession('Este código foi revogado ou removido pelo administrador.');
+            }
+          }
+        },
+        (err) => {
+          console.error('Erro no listener Firestore:', err);
+          setCloudStatus(false, 'Erro de sincronização na nuvem');
+        }
+      );
+    }
+
+    async function initFirebase() {
+      try {
+        app = initializeApp(firebaseConfig);
+        db = getFirestore(app);
+        auth = getAuth(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        codesColRef = collection(db, 'artifacts', appId, 'public', 'data', 'access_codes');
+        setCloudStatus(true, 'Sincronização em tempo real ativa');
+        startRealtimeCodesListener();
+      } catch (err) {
+        console.error('Erro ao inicializar Firebase:', err);
+        setCloudStatus(false, 'Sem ligação à nuvem (verifica a config Firebase)');
+      }
+    }
+
+    function bindAuthUI() {
       const tabUser = document.getElementById('authTabUser');
       const tabAdmin = document.getElementById('authTabAdmin');
       const userForm = document.getElementById('authUserForm');
@@ -1922,7 +2024,8 @@ C08,Hibrido,88,8,4,5,4,5`
         showAuthError('');
       });
 
-      adminForm.addEventListener('submit', e => {
+      // Login de Administrador com proteção contra tentativas falhadas
+      adminForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const now = Date.now();
         if (now < adminLockoutUntil) {
@@ -1933,11 +2036,13 @@ C08,Hibrido,88,8,4,5,4,5`
         const u = document.getElementById('authAdminUser').value.trim().toLowerCase();
         const p = document.getElementById('authAdminPass').value;
         document.getElementById('authAdminPass').value = '';
+
         if (u === ADMIN_CREDENTIALS.user.toLowerCase() && p === ADMIN_CREDENTIALS.pass) {
           adminFailedAttempts = 0;
           adminLockoutUntil = 0;
           startSession({ role: 'admin' });
-          showToast('Sessão de administrador iniciada.');
+          startRealtimeCodesListener();
+          uiToast('Sessão de administrador iniciada.');
         } else {
           adminFailedAttempts++;
           if (adminFailedAttempts >= 5) {
@@ -1950,33 +2055,55 @@ C08,Hibrido,88,8,4,5,4,5`
         }
       });
 
-      userForm.addEventListener('submit', e => {
+      // Validação e ativação de código do utilizador no Firestore
+      userForm.addEventListener('submit', async (e) => {
         e.preventDefault();
         const raw = document.getElementById('authCodeInput').value.trim().toUpperCase();
         if (!raw) {
           showAuthError('Insere um código de acesso válido.');
           return;
         }
-        const entry = accessCodes.find(c => c.code === raw);
-        if (!entry) {
-          showAuthError('Código não encontrado. Pede um código válido ao administrador.');
+        if (!currentUser || !db) {
+          showAuthError('A ligação à base de dados na nuvem ainda não está pronta.');
           return;
         }
-        if (entry.revoked) {
-          showAuthError('Este código foi revogado pelo administrador.');
-          return;
+        const btn = document.getElementById('authUserSubmit');
+        btn.disabled = true;
+        btn.textContent = 'A validar na nuvem...';
+        try {
+          const codeRef = doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', raw);
+          const snap = await getDoc(codeRef);
+          if (!snap.exists()) {
+            showAuthError('Código não encontrado. Pede um código válido ao administrador.');
+            return;
+          }
+          const entry = snap.data();
+          if (entry.revoked) {
+            showAuthError('Este código foi revogado pelo administrador.');
+            return;
+          }
+          const now = Date.now();
+          let expiresAt = entry.expiresAt;
+          if (!entry.activatedAt) {
+            expiresAt = now + Number(entry.durationMs);
+            await updateDoc(codeRef, {
+              activatedAt: now,
+              expiresAt: expiresAt
+            });
+          }
+          if (expiresAt <= now) {
+            showAuthError('Este código de acesso já expirou.');
+            return;
+          }
+          startSession({ role: 'user', code: entry.code, expiresAt });
+          uiToast(`Acesso autorizado (${entry.durationLabel}).`);
+        } catch (err) {
+          console.error('Erro ao validar código:', err);
+          showAuthError('Não foi possível validar o código agora. Verifica a ligação à internet.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Entrar na Plataforma';
         }
-        const now = Date.now();
-        if (!entry.activatedAt) {
-          entry.activatedAt = now;
-          entry.expiresAt = now + entry.durationMs;
-        }
-        if (entry.expiresAt <= now) {
-          showAuthError('Este código de acesso já expirou.');
-          return;
-        }
-        startSession({ role: 'user', code: entry.code, expiresAt: entry.expiresAt });
-        showToast(`Acesso autorizado (${entry.durationLabel}).`);
       });
 
       document.getElementById('btnOpenAdmin').addEventListener('click', () => {
@@ -1992,49 +2119,77 @@ C08,Hibrido,88,8,4,5,4,5`
 
       document.getElementById('btnLogout').addEventListener('click', () => logoutSession(''));
 
-      document.getElementById('btnGenerateCode').addEventListener('click', () => {
+      // Gerar novo código no Firestore
+      document.getElementById('btnGenerateCode').addEventListener('click', async () => {
+        if (!currentUser || !db) {
+          uiToast('Sem ligação à base de dados na nuvem.');
+          return;
+        }
+        const btn = document.getElementById('btnGenerateCode');
         const key = document.getElementById('adminDuration').value;
         const dur = ACCESS_DURATIONS[key];
         const note = document.getElementById('adminNote').value.trim();
         const code = `MDS-${dur.tag}-${randomToken(6)}`;
-        accessCodes.unshift({
-          code,
-          durationKey: key,
-          durationLabel: dur.label,
-          durationMs: dur.ms,
-          note,
-          createdAt: Date.now(),
-          activatedAt: null,
-          expiresAt: null,
-          revoked: false
-        });
-        document.getElementById('adminNote').value = '';
-        renderAdminCodes();
-        copyText(code);
-        showToast(`Código ${code} gerado (${dur.label}).`);
+        btn.disabled = true;
+        try {
+          const codeRef = doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', code);
+          await setDoc(codeRef, {
+            code,
+            durationKey: key,
+            durationLabel: dur.label,
+            durationMs: dur.ms,
+            note,
+            createdAt: Date.now(),
+            activatedAt: null,
+            expiresAt: null,
+            revoked: false
+          });
+          document.getElementById('adminNote').value = '';
+          uiCopy(code);
+          uiToast(`Código ${code} guardado na nuvem (${dur.label}).`);
+        } catch (err) {
+          console.error('Erro ao gerar código:', err);
+          uiToast('Erro ao guardar código na nuvem.');
+        } finally {
+          btn.disabled = false;
+        }
       });
 
-      document.getElementById('adminCodesTable').addEventListener('click', e => {
+      // Ações da tabela Admin (Copiar, Revogar, Apagar)
+      document.getElementById('adminCodesTable').addEventListener('click', async (e) => {
         const copyCode = e.target.dataset.copyCode;
         if (copyCode) {
-          copyText(copyCode);
+          uiCopy(copyCode);
           return;
         }
-        const revokeIdx = e.target.dataset.revokeIdx;
-        if (revokeIdx !== undefined) {
-          accessCodes[Number(revokeIdx)].revoked = true;
-          renderAdminCodes();
-          showToast('Código revogado.');
+        const revokeCode = e.target.dataset.revokeCode;
+        if (revokeCode && currentUser && db) {
+          try {
+            const codeRef = doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', revokeCode);
+            await updateDoc(codeRef, { revoked: true });
+            uiToast('Código revogado na nuvem.');
+          } catch (err) {
+            console.error('Erro ao revogar:', err);
+            uiToast('Erro ao revogar código.');
+          }
           return;
         }
-        const delIdx = e.target.dataset.delIdx;
-        if (delIdx !== undefined) {
-          accessCodes.splice(Number(delIdx), 1);
-          renderAdminCodes();
-          showToast('Código removido.');
+        const delCode = e.target.dataset.delCode;
+        if (delCode && currentUser && db) {
+          try {
+            const codeRef = doc(db, 'artifacts', appId, 'public', 'data', 'access_codes', delCode);
+            await deleteDoc(codeRef);
+            uiToast('Código removido da nuvem.');
+          } catch (err) {
+            console.error('Erro ao apagar:', err);
+            uiToast('Erro ao remover código.');
+          }
         }
       });
     }
+
+    bindAuthUI();
+    initFirebase();
   </script>
 </body>
 </html>
